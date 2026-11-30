@@ -26,6 +26,7 @@ library(spacyr)
 library(quanteda)
 library(udpipe)
 library(pseudobibeR)
+library(RplotterPkg)
 ```
 
 ## Intro
@@ -250,7 +251,27 @@ Given this hypothesis, for now we will focus on dimension 1.
 
 ```{r}
 #mapping the mean dimension scores centered around 0
-stickplot_mda(m, n_factor = 1)
+d1_stick <- stickplot_mda(m, n_factor = 1)
+d2_stick <- stickplot_mda(m, n_factor = 2)
+
+#now we can increase the size of the text and make it bold
+d1_stick <- d1_stick + 
+  theme(axis.title = element_text(size = 20, face = "bold"))
+
+#and we can increase the size of the circles and text a bit
+d1_stick$layers[[1]]$aes_params$size <- 5
+d1_stick$layers[[2]]$aes_params$size <- 5
+
+#same for d2
+d2_stick <- d2_stick + 
+  theme(axis.title = element_text(size = 20, face = "bold"))
+
+d2_stick$layers[[1]]$aes_params$size <- 5
+d2_stick$layers[[2]]$aes_params$size <- 5
+
+#final results
+d1_stick
+d2_stick
 ```
 This graph is a useful tool for understanding what the dimension analysis does. Based on the mean scores we saw earlier, the graph places all groups around 0. Since scores are averaged around 0, it is very easy to see how the different groups are on opposite ends of the spectrum for this dimension. 
 
@@ -422,7 +443,7 @@ Narrativity:
 
 - third person pronouns 
 
-- past tense = narrative
+- past tense
 
 
 To do this, we will need a data frame created from `parsed` from which we can find particular patterns, get examples, and create common pairings. Luckily, we have actually already done this! There is a very simple expression we can use to create a data frame from a udpipe which was accomplished above.
@@ -557,7 +578,6 @@ We can immediately see that our comedy example features far fewer 'will's and 'w
 In the natural discourse, we see a lot of assertions through predictive modals.
 
 TRN
-
 KENDRA: Her mom **would** know. I'll have Melanie call you.
 
 KITTY: Oh,

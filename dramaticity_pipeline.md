@@ -82,6 +82,22 @@ library(pseudobibeR)
 
     Warning: package 'pseudobibeR' was built under R version 4.6.2
 
+``` r
+library(RplotterPkg)
+```
+
+    Warning: package 'RplotterPkg' was built under R version 4.6.2
+
+    Attaching package: 'RplotterPkg'
+
+    The following object is masked from 'package:ggplot2':
+
+        midwest
+
+    The following object is masked from 'package:datasets':
+
+        sleep
+
 ## Intro
 
 This pipeline describes the process of completing the MDA. See the
@@ -248,8 +264,8 @@ around ten minutes.
 parsed <- udpipe_annotate(ud_model, x = as.character(corp), doc_id = docnames(corp), trace = 100)
 ```
 
-    2026-11-27 12:28:59.648631 Annotating text fragment 1/120
-    2026-11-27 12:39:45.869164 Annotating text fragment 101/120
+    2026-11-29 19:30:31.712329 Annotating text fragment 1/120
+    2026-11-29 19:43:15.561762 Annotating text fragment 101/120
 
 ``` r
 parsed_df <- read_csv("private/parsed.csv")
@@ -562,10 +578,35 @@ Given this hypothesis, for now we will focus on dimension 1.
 
 ``` r
 #mapping the mean dimension scores centered around 0
-stickplot_mda(m, n_factor = 1)
+d1_stick <- stickplot_mda(m, n_factor = 1)
+d2_stick <- stickplot_mda(m, n_factor = 2)
+
+#now we can increase the size of the text and make it bold
+d1_stick <- d1_stick + 
+  theme(axis.title = element_text(size = 20, face = "bold"))
+
+#and we can increase the size of the circles and text a bit
+d1_stick$layers[[1]]$aes_params$size <- 5
+d1_stick$layers[[2]]$aes_params$size <- 5
+
+#same for d2
+d2_stick <- d2_stick + 
+  theme(axis.title = element_text(size = 20, face = "bold"))
+
+d2_stick$layers[[1]]$aes_params$size <- 5
+d2_stick$layers[[2]]$aes_params$size <- 5
+
+#final results
+d1_stick
 ```
 
 ![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-23-1.png)
+
+``` r
+d2_stick
+```
+
+![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-23-2.png)
 
 This graph is a useful tool for understanding what the dimension
 analysis does. Based on the mean scores we saw earlier, the graph places
@@ -1056,7 +1097,7 @@ Narrativity:
 
 - third person pronouns
 
-- past tense = narrative
+- past tense
 
 To do this, we will need a data frame created from `parsed` from which
 we can find particular patterns, get examples, and create common
@@ -1324,9 +1365,7 @@ slightly higher overall. Why is this the case?
 In the natural discourse, we see a lot of assertions through predictive
 modals.
 
-TRN
-
-KENDRA: Her mom **would** know. I’ll have Melanie call you.
+TRN KENDRA: Her mom **would** know. I’ll have Melanie call you.
 
 KITTY: Oh,
 
@@ -2507,11 +2546,11 @@ sessionInfo()
     [1] stats     graphics  grDevices utils     datasets  methods   base     
 
     other attached packages:
-     [1] pseudobibeR_1.3 udpipe_0.8.16   quanteda_4.5.1  spacyr_1.4.0   
-     [5] mda.biber_1.0.1 lme4_2.0-6      Matrix_1.7-5    corrplot_0.95  
-     [9] lubridate_1.9.5 forcats_1.0.1   stringr_1.6.0   dplyr_1.2.1    
-    [13] purrr_1.2.2     readr_2.2.0     tidyr_1.3.2     tibble_3.3.1   
-    [17] ggplot2_4.0.3   tidyverse_2.0.0
+     [1] RplotterPkg_0.1.5 pseudobibeR_1.3   udpipe_0.8.16     quanteda_4.5.1   
+     [5] spacyr_1.4.0      mda.biber_1.0.1   lme4_2.0-6        Matrix_1.7-5     
+     [9] corrplot_0.95     lubridate_1.9.5   forcats_1.0.1     stringr_1.6.0    
+    [13] dplyr_1.2.1       purrr_1.2.2       readr_2.2.0       tidyr_1.3.2      
+    [17] tibble_3.3.1      ggplot2_4.0.3     tidyverse_2.0.0  
 
     loaded via a namespace (and not attached):
      [1] tidyselect_1.2.1    viridisLite_0.4.3   farver_2.1.2       
@@ -2519,22 +2558,25 @@ sessionInfo()
      [7] digest_0.6.39       timechange_0.4.0    lifecycle_1.0.5    
     [10] magrittr_2.0.5      compiler_4.6.1      rlang_1.3.0        
     [13] tools_4.6.1         utf8_1.2.6          yaml_2.3.12        
-    [16] data.table_1.18.6.1 knitr_1.51          ggsignif_0.6.4     
-    [19] labeling_0.4.3      stopwords_2.3       bit_4.6.0          
-    [22] RColorBrewer_1.1-3  abind_1.4-8         withr_3.0.3        
-    [25] grid_4.6.1          ggpubr_1.0.0        scales_1.4.0       
-    [28] MASS_7.3-65         cli_3.6.6           rmarkdown_2.31     
-    [31] crayon_1.5.3        reformulas_0.4.4    nFactors_2.4.1.2   
-    [34] generics_0.1.4      otel_0.2.0          rstudioapi_0.19.0  
-    [37] tzdb_0.5.0          minqa_1.2.8         splines_4.6.1      
-    [40] parallel_4.6.1      vctrs_0.7.3         boot_1.3-32        
-    [43] jsonlite_2.0.0      carData_3.0-6       car_3.1-5          
-    [46] hms_1.1.4           bit64_4.8.4         ggrepel_0.9.8      
-    [49] rstatix_1.1.0       Formula_1.2-6       glue_1.8.1         
-    [52] nloptr_2.2.1        cowplot_1.2.0       stringi_1.8.9      
-    [55] gtable_0.3.6        pillar_1.11.1       htmltools_0.5.9    
-    [58] R6_2.6.1            Rdpack_2.6.6        vroom_1.7.1        
-    [61] evaluate_1.0.5      lattice_0.22-9      rbibutils_2.4.1    
-    [64] backports_1.5.1     broom_1.0.13        Rcpp_1.1.2         
-    [67] fastmatch_1.1-8     gridExtra_2.3.1     nlme_3.1-169       
-    [70] xfun_0.60           pkgconfig_2.0.3    
+    [16] gt_1.4.0            data.table_1.18.6.1 ggsignif_0.6.4     
+    [19] knitr_1.51          labeling_0.4.3      stopwords_2.3      
+    [22] bit_4.6.0           xml2_1.6.0          RColorBrewer_1.1-3 
+    [25] abind_1.4-8         withr_3.0.3         grid_4.6.1         
+    [28] ggpubr_1.0.0        scales_1.4.0        MASS_7.3-65        
+    [31] cli_3.6.6           rmarkdown_2.31      crayon_1.5.3       
+    [34] reformulas_0.4.4    nFactors_2.4.1.2    generics_0.1.4     
+    [37] otel_0.2.0          rstudioapi_0.19.0   tzdb_0.5.0         
+    [40] minqa_1.2.8         splines_4.6.1       parallel_4.6.1     
+    [43] ggplotify_0.1.4     vctrs_0.7.3         yulab.utils_0.2.7  
+    [46] boot_1.3-32         carData_3.0-6       jsonlite_2.0.0     
+    [49] car_3.1-5           gridGraphics_0.5-1  hms_1.1.4          
+    [52] rstatix_1.1.0       bit64_4.8.4         ggrepel_0.9.8      
+    [55] Formula_1.2-6       aplpack_1.3.5       glue_1.8.1         
+    [58] nloptr_2.2.1        cowplot_1.2.0       stringi_1.8.9      
+    [61] gtable_0.3.6        pillar_1.11.1       htmltools_0.5.9    
+    [64] R6_2.6.1            tcltk_4.6.1         Rdpack_2.6.6       
+    [67] vroom_1.7.1         evaluate_1.0.5      lattice_0.22-9     
+    [70] backports_1.5.1     rbibutils_2.4.1     broom_1.0.13       
+    [73] Rcpp_1.1.2          fastmatch_1.1-8     gridExtra_2.3.1    
+    [76] nlme_3.1-169        xfun_0.60           fs_2.1.0           
+    [79] pkgconfig_2.0.3    
