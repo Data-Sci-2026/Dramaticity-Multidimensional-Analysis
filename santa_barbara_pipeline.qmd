@@ -299,15 +299,13 @@ list_files <- cleaned_files |>
   map(get_clean_wrds) 
 
 sb_data_frame <- bind_rows(list_files)
-
-sb_data_frame
 ```
 
 
 With a private folder in place, we can write the csv file there so that we do not have to recreate the file in the future.
 
 ```{r}
-write_csv(sb_files, "private/sb_data_frame.csv")
+write_csv(sb_data_frame, "private/sb_data_frame.csv")
 ```
 
 
