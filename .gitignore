@@ -52,3 +52,9 @@ rsconnect/
 # Private notes and data files
 private/
 private_test/
+
+# ud pipelines
+*.udpipe
+
+#dramaticity results
+df_biber_dramaticity
