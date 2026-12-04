@@ -52,6 +52,7 @@ rsconnect/
 # Private notes and data files
 private/
 private_test/
+sb_improved_scratchpad.qmd
 
 # ud pipelines
 *.udpipe
