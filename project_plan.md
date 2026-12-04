@@ -1,6 +1,6 @@
 # Project Plan
 
-# Dramaticity and Authenticity: A Multidimensional Analysis of Register in Natural Discourse and TV Show Transcripts
+# Dramaticity: A Multidimensional Analysis of Register in Natural Discourse and TV Show Transcripts
 
 ## Summary
 

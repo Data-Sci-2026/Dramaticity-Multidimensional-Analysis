@@ -11,33 +11,17 @@ format: gfm
 library(tidyverse)
 ```
 
-
 ## Intro
 
 This document is a place for process for creating the Santa Barabara Code pipeline. 
 
-## Reading in the data
-
-There were two different file types provided for the Santa Barbara Corpus- .trn and .cha. I decided to use .trn files since they seemed to read in more naturally as a data frame. For the purposes of this document, we can use the test .trn file I used, the first .trn.
-
-```{r}
-file <- "data/SBCorpus/TRN/SBC001.trn"
-
-#reads in a single trn file and lets R decide the column names
-trn_df <-  read_tsv(file, col_names = FALSE)
-
-trn_df
-```
-
-Originally, I named the columns. However, I later realized that some of the files had different delimiters which changed the number of columns as a result from 3 to 2 or 4. To fix this, I simply had R select the final column, which was always the words. 
-
-Also worth noting that I originally did not specify the delimiter. This was a big mistake. The last file has a weird unicode symbol thrown in for some reason and it took a while to figure out that I just needed to specify the delimiter (and add some regex to clean up the unicode). 
-
 ## Cleaning the Data
 
-Unfortunately, the problems did not end there. These files also had some minor corruption of some kind that caused null embeddings. Five of the files had a 'c' character replaced with a null character. Using notepad++, I was able to find these characters by searching `\x{0000}` in the regex search. These changes are reflected in the trns in the `data` folder. 
+The first step is to clean the .trn files from the [data](data) folder. 
 
-Additionally, the files have numerous inconsistencies in terms of tab delimiters, comment typos, and various other issues. As a result, some work had to be done on the files before they could even be safely transformed into data frames.
+First, five of the files had a 'c' character replaced with a null character. Using notepad++, I was able to find these characters by searching `\x{0000}` in the regex search tab. These changes are reflected in the trns in the `data` folder. 
+
+Additionally, the files have numerous inconsistencies in terms of tab delimiters, comment typos, and various other issues. As a result, some work had to be done on the files before they could even be processed. 
 
 To this end, the following function was created:
 
@@ -45,51 +29,40 @@ To this end, the following function was created:
 clean_files <- function(file) {
 
 #removes comments
-file <- file[!str_detect(file, "^000")]
-
-#removes mid line comments 
-file <- str_remove(file, "000000000.*")
-
-#indents an extra line
-file <- str_replace(file, "[A-Z]+: (\\d\\d?\\.)", "\n\\1") |> unlist() 
-
-#removes initial tabs
-file <- str_remove(file, "^\t")
-
-#removes white space on the right side of text
-file <- str_trim(file, side = "right")
-
-#removes speaker names followed by : with an optional _digit pattern between
-file <- str_remove_all(file, "[A-Z]+_?\\d?:")
-#removes speaker names not followed by colon as long as they are longer than 4
-file <- str_remove_all(file, "[A-Z]{4,}")
-
-#removes all time stamps
-file <- str_remove_all(file, "\\d+\\.\\d+\t\\d+\\.\\d+")
-file <- str_remove_all(file, "\\d+\\.\\d+ \\d+\\.\\d+")
-
-#removes all tabs
-file <- str_remove_all(file, "\t")
+file <- str_subset(file, "^000", negate = TRUE) |>
+  #removes mid line comments 
+  str_remove("000000000.*") |>
+  #indents an extra line
+  str_replace("[A-Z]+: (\\d\\d?\\.)", "\n\\1") |> unlist() |>
+  #removes initial tabs
+  str_remove("^\t") |>
+  #removes white space on the right side of text
+  str_trim(side = "right") |>
+  #removes speaker names followed by : with an optional _digit pattern between
+  str_remove_all("[A-Z]+_?\\d?:") |>
+  #removes speaker names not followed by colon as long as they are longer than 4
+  str_remove_all("[A-Z]{4,}") |>
+  #removes all time stamps
+  str_remove_all("\\d+\\.\\d+\t\\d+\\.\\d+") |>
+  str_remove_all("\\d+\\.\\d+ \\d+\\.\\d+") |>
+  #removes all tabs
+  str_remove_all("\t")
 }
 ```
 
-Below, we can see the results on a single file. We now have only text remaining and only one column to deal with.
+Below, we can see the results on a test file, loaded in below.
 
 ```{r}
-trn_df <- clean_files(read_lines(file))
-
-trn_df[1:20]
+trn_test <- "data/SBCorpus/TRN/SBC001.trn"
 ```
 
-And here is our single file read in from the cleaned data.
+We now have only text remaining and only one column to deal with as seen below
 
 ```{r}
-file <- "private/SBCorpus_cleaned/SBC001.trn"
+#read lines followed by clean_files on our test file
+trn_cleaned <- clean_files(read_lines(trn_test))
 
-#reads in a single trn file and lets R decide the column names
-trn_df <-  read_tsv(file, col_names = FALSE)
-
-trn_df
+trn_cleaned[1:20]
 ```
 
 In order to iterate, we will need a list of all the file paths. 
@@ -119,8 +92,9 @@ if(!dir.exists("private"))
 And this code creates a new folder within private to store the cleaned files. 
 
 ```{r}
-#make a new folder for the fixed files
-dir.create("private/SBCorpus_cleaned")
+#make a new folder for the fixed files inside of private
+if(!dir.exists("private/SBCorpus_cleaned"))
+  dir.create("private/SBCorpus_cleaned")
 ```
 
 Finally, we have to create the paths for these files based on the old ones inside of our new folder, then map our new files onto new paths and write out the lines into those names. 
@@ -135,12 +109,11 @@ new_paths <- file.path("private/SBCorpus_cleaned",
 invisible(map2(new_files, new_paths, write_lines))
 ```
 
-We now have our new files that can be read through a mapping function as dfs without issue. 
+We now have our new files that can be read through a mapping function without issue. 
 
 ## Cleaning the text
 
 The next step was to create a function called `clean()` that would clean each line of the transcript. This process started with identifying symbols that were not part of the actual dialogue and then figuring out what they meant. I listened to audio versions of the first .trn file to get a sense of any transcription markings I wasn't familiar with. Ultimately, I ended up with the following function for cleaning the lines. 
-
 
 ```{r}
 clean <- function(string) {
@@ -180,52 +153,48 @@ clean <- function(string) {
 #clean cleans up a data frame column made up of transcription markings to make it as close as possible to only dialogue. 
 ```
 
-In order to clean the column, we first select only the last column (defined by `columns`) and then use the function outlined above. 
+To clean a file, we simply run it through clean as seen below. Note that in the final function, we will need to add `read_lines` since it will not be in the right format. 
 
 ```{r}
-columns <- ncol(trn_df)
+trn_clean <- clean(trn_cleaned)
 
-trn_wrds <- trn_df |>
-  select(words = all_of(columns))
-
-clean_trn_wrds <- trn_wrds |>
-  mutate(clean_words = clean(words))
-
-trn_df
+trn_clean[1:20]
 ```
-
-Above, we see the clean version in the second column!
+Much better!
 
 Once each individual line was cleaned, the code below as implemented to get rid of white space, empty lines, and make sure only the `clean_words` column was selected. 
 
 ```{r}
-trn_text <- clean_trn_wrds |>
-  #get rid of messy version of each line
-  select(!words) |>
-  #trim white space 
-  mutate(clean_words = trimws(clean_words)) |>
-  #filter out empty lines
-  filter(!clean_words == '') |>
-  mutate(trn = "x",
-  #add a column fill in for unifying these features
-         .before = clean_words)
-
-trn_text
+#trim white space 
+trn_text <- trimws(trn_clean)
+#remove empty lines
+trn_text <- trn_text[trn_text !=""]
+trn_text[1:20]
 ```
 
 ## Merging the text
 
-With the text being clean, the last line of code in the previous chunk was added to prepare for the following code. 
+With the text being clean, we now simply have to combine all of the lines into one continuous line.
 
 ```{r}
-trn_text <- trn_text |>
-  #returns a single cell data frame of all of the dialogue combined with spaces
-  summarize(clean_words = str_flatten(clean_words, " "))
+#combine all the lines into a single line combined with spaces
+clean_words <- str_c(trn_text, collapse = " ")
 
-trn_text
+length(clean_words)
 ```
 
 This successfully collapses the data frame into a single observation. When mapped onto all the files, it will combine each of their lines into a single string for each of them. 
+
+## Adding to a data frame
+
+Next, the new texts each have to be added to a data frame. 
+
+```{r}
+#turns line into df
+trn_df <- data.frame(clean_words)
+
+trn_df
+```
 
 
 ## Making the id column
@@ -233,11 +202,10 @@ This successfully collapses the data frame into a single observation. When mappe
 In order to make an id column that kept track of which .trn file was being observed, the code below was implemented. 
 
 ```{r}
-
 #takes the thee numbers attached to each .trn
-trn <- str_extract(file, "\\d+")
+trn <- str_extract(trn_test, "\\d+")
 
-trn_df <- trn_text |>
+trn_df <- trn_df |>
   mutate(id = str_flatten(c("trn", trn), "_"),
 #creates a full name for each doc as trn_###
          .before = "clean_words")
@@ -254,16 +222,6 @@ get_clean_wrds <- function(file) {
 
 #creates a variable that we can use to make file names later
 trn <- str_extract(file, "\\d+")
-  
-#read in a file as a df
-trn_df <-  read_tsv(file, col_names = FALSE, show_col_types = FALSE)
-
-#ok we're trying something much simpler than we had before. At this point the pattern can be described as "select a column number equal to the number of columns because we always want the last column. So if we just get ourselves that variable and then just select that, we should be fine
-columns <- ncol(trn_df)
-
-trn_wrds <- trn_df |>
-  select(words = all_of(columns))
-
 
 clean <- function(string) {
   string |>
@@ -299,31 +257,27 @@ clean <- function(string) {
   str_replace_all(" \\.", "\\.") |>
   str_replace_all(" \\,", "\\,") 
 }
-#clean cleans up a data frame column made up of transcription markings to make it as close as possible to only dialogue. 
+#clean cleans up a character vector of transcription markings to make it as close as possible to only text 
 
-#Using clean() to clean up a data frame
-
-clean_trn_wrds <- trn_wrds |>
-  mutate(clean_words = clean(words))
+#Read in the file and use clean() to clean up a data frame
+trn_clean <- clean(read_lines(file))
 
 #Getting the rows of dialogue into a single cell of dialogue
 
-trn_text <- clean_trn_wrds |>
-  #get rid of messy version of each line
-  select(!words) |>
-  #trim white space 
-  mutate(clean_words = trimws(clean_words)) |>
-  #filter out empty lines
-  filter(!clean_words == '') |>
-  mutate(trn = "x",
-  #add a column fill in for unifying these features
-         .before = clean_words)
+#trim white space 
+trn_text <- trimws(trn_clean)
+#remove empty lines
+trn_text <- trn_text[trn_text !=""]
 
-trn_text <- trn_text |>
-  #returns a single cell data frame of all of the dialogue combined with spaces
-  summarize(clean_words = str_flatten(clean_words, " "))
+#combine all the lines into a single line combined with spaces
+clean_words <- str_c(trn_text, collapse = " ")
 
-trn_df <- trn_text |>
+#turn the file into a data frame 
+trn_df <- data.frame(clean_words)
+
+
+trn_df <- trn_df |>
+#creates a full name for each doc as trn_###
   mutate(id = str_flatten(c("trn", trn), "_"),
          .before = "clean_words")
 
@@ -331,7 +285,8 @@ trn_df
 }
 ```
 
-The code below was used to create a list of every file name from the new folder folder. 
+
+The code below was used to create a list of every file name from the new folder. 
 
 ```{r}
 cleaned_files <- list.files("private/SBCorpus_cleaned", full.names = TRUE)
@@ -343,20 +298,28 @@ And finally, the code below was used to map this function onto every file in the
 list_files <- cleaned_files |>
   map(get_clean_wrds) 
 
-sb_files <- bind_rows(list_files)
+sb_data_frame <- bind_rows(list_files)
+
+sb_data_frame
 ```
 
 
 With a private folder in place, we can write the csv file there so that we do not have to recreate the file in the future.
 
 ```{r}
-write_csv(sb_files, "private/sb_files.csv")
+write_csv(sb_files, "private/sb_data_frame.csv")
 ```
 
 
 ## Overview of the Data
 
-The resulting data frame is made up of the sixty observations of individual trn files. The file number is listed under the `id` column. In the `clean_wrds` column, the clean text of each file is included. In total, we have approximately  249,000 word tokens in the text section.  
+The resulting data frame is made up of the sixty observations of individual transcripts. The transcript number is listed under the `id` column. In the `clean_wrds` column, the clean text of each transcript is included. Below, we can also see our approximate word count for this set of data. 
+
+```{r}
+sb_data_frame |>
+  mutate(nwords = (str_count(clean_words, "\\w+"))) |>
+  summarize(sum(nwords))
+```
 
 
 ```{r}
