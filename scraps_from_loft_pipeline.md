@@ -10,30 +10,7 @@ of the package can still be downloaded to utilize the polite features.
 
 ``` r
 library(tidyverse)
-```
-
-    ── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
-    ✔ dplyr     1.2.1     ✔ readr     2.2.0
-    ✔ forcats   1.0.1     ✔ stringr   1.6.0
-    ✔ ggplot2   4.0.3     ✔ tibble    3.3.1
-    ✔ lubridate 1.9.5     ✔ tidyr     1.3.2
-    ✔ purrr     1.2.2     
-    ── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
-    ✖ dplyr::filter() masks stats::filter()
-    ✖ dplyr::lag()    masks stats::lag()
-    ℹ Use the conflicted package (<http://conflicted.r-lib.org/>) to force all conflicts to become errors
-
-``` r
 library(rvest)
-```
-
-    Attaching package: 'rvest'
-
-    The following object is masked from 'package:readr':
-
-        guess_encoding
-
-``` r
 library(polite)
 ```
 
@@ -44,10 +21,10 @@ Loft data frame.
 
 ## Reading in the Data
 
-The code below shows how to do this with html filling in for a link to
+The code below shows how to do this with `html` filling in for a link to
 the page with the transcript. For the purposes of this document, we can
 look at the test page I used, the Adults Episode 4 transcript. Note that
-the polite package has not been incorporated yed since this is only one
+the polite package has not been incorporated yet since this is only one
 file. For loading multiple files, be sure to be polite (shown below)!
 
 ``` r
@@ -76,7 +53,8 @@ show_df <- data.frame(show_script)
 I also transformed this into a data frame. While this probably wasn’t
 strictly necessary, it made it easier to borrow code from the [Santa
 Barbara Pipeline](santa_barbara_pipeline.qmd) which saved time and
-energy. Hopefully, it also makes these twin pipelines easier to follow.
+energy. Note that the Santa Barbara Pipeline no longer cleans data
+frames, but all of the code here still works properly.
 
 ## Cleaning the Data
 
@@ -89,6 +67,9 @@ show_df <- show_df |>
   #removes the first four rows which are not actually dialogue from the show
   slice(-(1:4))
 ```
+
+Below is the clean function we use to remove extraneous symbols and
+words that are not part of the actual dialogue.
 
 ``` r
 #defines a function for cleaning each string in our df
@@ -196,14 +177,13 @@ relevance was determined using criteria in the [Project Plan
 document](project_plan.md). I also included the genre of each show
 (derived from the Wikipedia site of the TV show) which allowed me to
 ensure a nearly even number of drama TV shows and comedy TV shows. Since
-there were only 27 comedy TV shows that met the criteria, I included all
-of them. I then randomly selected 33 of the remaining drama TV shows
+there were only 28 comedy TV shows that met the criteria, I included all
+of them. I then randomly selected 32 of the remaining drama TV shows
 with the following code.
 
-Note that of the tv shows I selected, 3 were later found to not meet the
+Note that of the TV shows I selected, 3 were later found to not meet the
 criteria (or to have formatting issued in the transcript) so these were
-replaced with 3 different drama tv shows. One of these was a comedy,
-which brought the total down to 27.
+replaced with 3 different drama TV shows.
 
 ``` r
 #just chose a random seed so that we get the same random result every time we run this
@@ -218,9 +198,9 @@ dramas <- tv_show_df |>
 dramas
 ```
 
-However, the above code is just to explain the process. Some TV shows
-had to be replaced, so for an exact reference for the list used with
-genres included, the `genre_df` in the `data` folder can be used.
+However, the above code is just to explain the process. Since some TV
+shows had to be replaced, an exact reference for the list used with
+genres is included in the form of the `genre_df` in the `data` folder.
 
 ``` r
 genre_df <- read_csv("data/genre_reference_df.csv")
@@ -235,114 +215,29 @@ genre_df <- read_csv("data/genre_reference_df.csv")
     ℹ Use `spec()` to retrieve the full column specification for this data.
     ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
 
-``` r
-genre_df
-```
-
-    # A tibble: 60 × 3
-       shows              genre index
-       <chr>              <chr> <dbl>
-     1 the lincoln lawyer drama     1
-     2 reasonable doubt   drama     2
-     3 9-1-1              drama     3
-     4 grey's anatomy     drama     4
-     5 reacher            drama     5
-     6 marshalls          drama     6
-     7 the madison        drama     7
-     8 sherrif county     drama     8
-     9 ransom canyon      drama     9
-    10 breaking bad       drama    10
-    # ℹ 50 more rows
-
 The next important step was the compilation of the html links to feed
 through this function. Unfortunately, since each link referred to a
 specific episode and there was no clear way to know which episodes were
 included, this process had to be done manually. This list can also be
 found in the `data` folder.
 
-First, we will need to read in the full vector of episode html links:
+First, we will need to read in the full vector of episode html links.
+These can also be found in the [data](data) folder.
 
 ``` r
 episode_links = readLines("data/html")
 ```
 
-    Warning in readLines("data/html"): incomplete final line found on 'data/html'
-
-``` r
-episode_links
-```
-
-     [1] "https://scrapsfromtheloft.com/tv-series/lincoln-lawyer-s04e03-forty-hours-transcript/"                                        
-     [2] "https://scrapsfromtheloft.com/tv-series/reasonable-doubt-s04e03-aint-no-love-in-the-heart-of-the-city-transcript/"            
-     [3] "https://scrapsfromtheloft.com/tv-series/9-1-1-s10e02-fire-in-the-hole-transcript/"                                            
-     [4] "https://scrapsfromtheloft.com/tv-series/greys-anatomy-s17e03-my-happy-ending-transcript/"                                     
-     [5] "https://scrapsfromtheloft.com/tv-series/reacher-s01e03-spoonful-transcript/"                                                  
-     [6] "https://scrapsfromtheloft.com/tv-series/marshals-s02e03-falling-sky-transcript/"                                              
-     [7] "https://scrapsfromtheloft.com/tv-series/the-madison-s01e03-watch-her-fall-transcript/"                                        
-     [8] "https://scrapsfromtheloft.com/tv-series/sheriff-country-s02e03-ulysses-transcript/"                                           
-     [9] "https://scrapsfromtheloft.com/tv-series/ransom-canyon-s02e03-that-dog-wont-hunt-transcript/"                                  
-    [10] "https://scrapsfromtheloft.com/tv-series/breaking-bad-s01e03-and-the-bags-in-the-river-transcript/"                            
-    [11] "https://scrapsfromtheloft.com/tv-series/the-white-lotus-s01e03-mysterious-monkeys-transcript/"                                
-    [12] "https://scrapsfromtheloft.com/tv-series/ozark-s04e03-city-on-the-make-transcript/"                                            
-    [13] "https://scrapsfromtheloft.com/tv-series/the-pitt-s01e03-900-am-transcript/"                                                   
-    [14] "https://scrapsfromtheloft.com/tv-series/bad-monkey-s01e03-nobody-said-he-was-alvin-einstein-transcript/"                      
-    [15] "https://scrapsfromtheloft.com/tv-series/lucifer-s05e10-bloody-celestial-karaoke-jam-transcript/"                              
-    [16] "https://scrapsfromtheloft.com/tv-series/dexter-original-sin-s01e06-the-joy-of-killing-transcript/"                            
-    [17] "https://scrapsfromtheloft.com/tv-series/percy-jackson-and-the-olympians-s01e03-we-visit-the-garden-gnome-emporium-transcript/"
-    [18] "https://scrapsfromtheloft.com/tv-series/the-last-of-us-s01e03-long-long-time-transcript/"                                     
-    [19] "https://scrapsfromtheloft.com/tv-series/beauty-in-black-s03e03-throne-of-blood-transcript/"                                   
-    [20] "https://scrapsfromtheloft.com/tv-series/untamed-s01e03-el-o-win-transcript/"                                                  
-    [21] "https://scrapsfromtheloft.com/tv-series/seal-team-s01e03-boarding-party-transcript/"                                          
-    [22] "https://scrapsfromtheloft.com/tv-series/evil-s04e03-how-to-slaughter-a-pig-transcript/"                                       
-    [23] "https://scrapsfromtheloft.com/tv-series/tulsa-king-s03e03-the-g-and-the-og-transcript/"                                       
-    [24] "https://scrapsfromtheloft.com/tv-series/anna-pigeon-s01e03-the-preacher-transcript/"                                          
-    [25] "https://scrapsfromtheloft.com/tv-series/visionquest-s01e03-reboot-transcript/"                                                
-    [26] "https://scrapsfromtheloft.com/tv-series/outer-banks-s05e03-square-grouper-transcript/"                                        
-    [27] "https://scrapsfromtheloft.com/tv-series/the-bear-s01e03-brigade-transcript/"                                                  
-    [28] "https://scrapsfromtheloft.com/tv-series/the-boys-s03e07-here-comes-a-candle-to-light-you-to-bed-transcript/"                  
-    [29] "https://scrapsfromtheloft.com/tv-series/death-and-other-details-s01e03-troublesome-transcript/"                               
-    [30] "https://scrapsfromtheloft.com/tv-series/the-rainmaker-s02e03-chokepoint-transcript/"                                          
-    [31] "https://scrapsfromtheloft.com/tv-series/the-perfect-couple-s01e03-the-perfect-family-transcript/"                             
-    [32] "https://scrapsfromtheloft.com/tv-series/abbott-elementary-s06e03-tryouts-transcript/"                                         
-    [33] "https://scrapsfromtheloft.com/tv-series/adults-s01e02-spitroast-transcript/"                                                  
-    [34] "https://scrapsfromtheloft.com/tv-series/sugar-s01e03-shibuya-crossing-transcript/"                                            
-    [35] "https://scrapsfromtheloft.com/tv-series/best-medicine-2026-s02e03-crate-expectations-transcript/"                             
-    [36] "https://scrapsfromtheloft.com/tv-series/boots-s01e03-the-confidence-course-transcript/"                                       
-    [37] "https://scrapsfromtheloft.com/tv-series/brothers-s01e03-little-woody-transcript/"                                             
-    [38] "https://scrapsfromtheloft.com/tv-series/chad-powers-s01e03-3rd-quarter-transcript/"                                           
-    [39] "https://scrapsfromtheloft.com/tv-series/the-chair-s01e03-town-hall-transcript/"                                               
-    [40] "https://scrapsfromtheloft.com/tv-series/the-chair-company-s01e03-brownderbyhistoricvids-transcript/"                          
-    [41] "https://scrapsfromtheloft.com/tv-series/curb-your-enthusiasm-s12e03-vertical-drop-horizontal-tug-transcript/"                 
-    [42] "https://scrapsfromtheloft.com/tv-series/elle-s01e03-youre-not-the-girl-i-thought-you-were-transcript/"                        
-    [43] "https://scrapsfromtheloft.com/tv-series/elsbeth-s04e03-consciously-unsistered-transcript/"                                    
-    [44] "https://scrapsfromtheloft.com/tv-series/georgie-mandys-first-marriage-s02e03-will-and-dead-mans-wife-transcript/"             
-    [45] "https://scrapsfromtheloft.com/tv-series/eternally-yours-s01e03-the-mistake-transcript/"                                       
-    [46] "https://scrapsfromtheloft.com/tv-series/hacks-s01e03-a-gig-is-a-gig-transcript/"                                              
-    [47] "https://scrapsfromtheloft.com/tv-series/the-hawk-s01e03-roses-thorns-transcript/"                                             
-    [48] "https://scrapsfromtheloft.com/tv-series/i-love-la-s01e03-girls-girl-transcript/"                                              
-    [49] "https://scrapsfromtheloft.com/tv-series/its-always-sunny-in-philadelphia-s18e03-the-gang-gets-tested-transcript/"             
-    [50] "https://scrapsfromtheloft.com/tv-series/leanne-s01e03-oh-knoxville-transcript/"                                               
-    [51] "https://scrapsfromtheloft.com/tv-series/a-man-on-the-inside-s02e03-family-weekend-transcript/"                                
-    [52] "https://scrapsfromtheloft.com/tv-series/modern-love-s02e03-strangers-on-a-dublin-train-transcript/"                           
-    [53] "https://scrapsfromtheloft.com/tv-series/this-is-us-s05e12-both-things-can-be-true-transcript/"                                
-    [54] "https://scrapsfromtheloft.com/tv-series/nobody-wants-this-s02e03-the-unethical-therapist-transcript/"                         
-    [55] "https://scrapsfromtheloft.com/tv-series/peacemaker-s02e03-another-rick-up-my-sleeve-transcript/"                              
-    [56] "https://scrapsfromtheloft.com/tv-series/scrubs-2026-s02e03-my-exs-ex-transcript/"                                             
-    [57] "https://scrapsfromtheloft.com/tv-series/shameless-s11e01-this-is-chicago-transcript/"                                         
-    [58] "https://scrapsfromtheloft.com/tv-series/tires-s01e03-sales-contest-transcript/"                                               
-    [59] "https://scrapsfromtheloft.com/tv-series/ted-s01-e03-ejectile-dysfunction-transcript/"                                         
-    [60] "https://scrapsfromtheloft.com/tv-series/young-sheldon-s07e03-a-strudel-and-a-hot-american-boy-toy-transcript/"                
-
 Once this list of links was compiled, I was able to iterate using the
 following mapping code:
 
 ``` r
-x <- episode_links |>
+scripts <- episode_links |>
   map(get_clean_script) 
 
-y <- do.call(rbind, x)
+df <- do.call(rbind, scripts)
 
-y <- y |>
+df <- df |>
     #adding an index column to the df
     mutate(index = row_number()) |>
     #combining show_df to the final table so that we have access to the genre
@@ -356,11 +251,9 @@ y <- y |>
     Joining with `by = join_by(index)`
 
 ``` r
-y <- y |>
+tv_show_transcripts <- df |>
   #get rid of genre
   select(-genre)
-
-tv_show_transcripts <- y
 ```
 
 This code creates a private folder if there is no such folder already.
@@ -374,7 +267,7 @@ With a private folder in place, we can write the csv file there so that
 we do not have to recreate the file in the future.
 
 ``` r
-write_csv(y, "private/tv_show_transcripts.csv")
+write_csv(tv_show_transcripts, "private/tv_show_transcripts.csv")
 ```
 
 ## Overview of the Data
@@ -382,9 +275,29 @@ write_csv(y, "private/tv_show_transcripts.csv")
 The resulting data frame is made up of the sixty observations of
 individual scraped webpages The TV show title is listed under the `id`
 column. In the `clean_wrds` column, the clean text of each page is
-included. Importantly, these are divided up roughly evenly my genre. I
-intend to add the genre information to the ID and to get a summary of
-how many tokens are in each observation as immediate next steps.
+included. Importantly, these are divided up roughly evenly my genre.
+Below we can see the resulting distribution of comedy and drama as well
+as the approximate word count.
+
+``` r
+tv_show_transcripts |>
+  mutate(id = case_when(str_detect(id, "comedy") ~ "comedy", 
+                        str_detect(id, "drama") ~ "drama")) |>
+  count(id)
+```
+
+          id  n
+    1 comedy 28
+    2  drama 32
+
+``` r
+tv_show_transcripts |>
+  mutate(nwords = (str_count(clean_words, "\\w+"))) |>
+  summarize(sum(nwords))
+```
+
+      sum(nwords)
+    1      275607
 
 ``` r
 sessionInfo()
@@ -416,17 +329,17 @@ sessionInfo()
      [9] tidyr_1.3.2     tibble_3.3.1    ggplot2_4.0.3   tidyverse_2.0.0
 
     loaded via a namespace (and not attached):
-     [1] utf8_1.2.6         generics_0.1.4     xml2_1.6.0         stringi_1.8.9     
-     [5] hms_1.1.4          digest_0.6.39      magrittr_2.0.5     evaluate_1.0.5    
-     [9] grid_4.6.1         timechange_0.4.0   RColorBrewer_1.1-3 fastmap_1.2.0     
-    [13] jsonlite_2.0.0     robotstxt_0.7.15   httr_1.4.9         selectr_0.8-0     
-    [17] scales_1.4.0       cli_3.6.6          crayon_1.5.3       rlang_1.3.0       
-    [21] bit64_4.8.4        withr_3.0.3        cachem_1.1.0       yaml_2.3.12       
-    [25] otel_0.2.0         parallel_4.6.1     tools_4.6.1        tzdb_0.5.0        
-    [29] memoise_2.0.1      ratelimitr_0.4.2   curl_8.0.0         assertthat_0.2.1  
-    [33] vctrs_0.7.3        R6_2.6.1           lifecycle_1.0.5    bit_4.6.0         
-    [37] fs_2.1.0           vroom_1.7.1        usethis_3.2.2      pkgconfig_2.0.3   
-    [41] pillar_1.11.1      gtable_0.3.6       Rcpp_1.1.2         glue_1.8.1        
-    [45] xfun_0.60          tidyselect_1.2.1   rstudioapi_0.19.0  knitr_1.51        
-    [49] spiderbar_0.2.5    farver_2.1.2       htmltools_0.5.9    rmarkdown_2.31    
-    [53] compiler_4.6.1     S7_0.2.2          
+     [1] generics_0.1.4     xml2_1.6.0         stringi_1.8.9      hms_1.1.4         
+     [5] digest_0.6.39      magrittr_2.0.5     evaluate_1.0.5     grid_4.6.1        
+     [9] timechange_0.4.0   RColorBrewer_1.1-3 fastmap_1.2.0      jsonlite_2.0.0    
+    [13] robotstxt_0.7.15   httr_1.4.9         selectr_0.8-0      scales_1.4.0      
+    [17] cli_3.6.6          crayon_1.5.3       rlang_1.3.0        bit64_4.8.4       
+    [21] withr_3.0.3        cachem_1.1.0       yaml_2.3.12        otel_0.2.0        
+    [25] parallel_4.6.1     tools_4.6.1        tzdb_0.5.0         memoise_2.0.1     
+    [29] ratelimitr_0.4.2   curl_8.0.0         assertthat_0.2.1   vctrs_0.7.3       
+    [33] R6_2.6.1           lifecycle_1.0.5    bit_4.6.0          fs_2.1.0          
+    [37] vroom_1.7.1        usethis_3.2.2      pkgconfig_2.0.3    pillar_1.11.1     
+    [41] gtable_0.3.6       Rcpp_1.1.2         glue_1.8.1         xfun_0.60         
+    [45] tidyselect_1.2.1   rstudioapi_0.19.0  knitr_1.51         spiderbar_0.2.5   
+    [49] farver_2.1.2       htmltools_0.5.9    rmarkdown_2.31     compiler_4.6.1    
+    [53] S7_0.2.2          
