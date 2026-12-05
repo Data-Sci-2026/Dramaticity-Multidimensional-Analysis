@@ -10,9 +10,9 @@ The term dramaticity is used throughout the project simply to describe texts tha
 ### Data sources
 
 This analysis utilizes two main data sources. 
-First, the [Santa Barbara Corpus of Spoke American English](https://linguistics.ucsb.edu/research/santa-barbara-corpus-spoken-american-english) in order to represent natural discourse.
+First, the [Santa Barbara Corpus of Spoke American English](https://linguistics.ucsb.edu/research/santa-barbara-corpus-spoken-american-english) is used to represent natural discourse.
 These files can be found on the website linked, but they are also included in the [data](data/SBCorpus/TRN) section of this repository. 
-Second, the website [Scraps from the Loft](https://scrapsfromtheloft.com/tv-series-transcripts/) in order to represent TV show dialogue. 
+Second, the website [Scraps from the Loft](https://scrapsfromtheloft.com/tv-series-transcripts/) is used to represent TV show dialogue. 
 Since the second data source is from a website, it will require web scraping code using `rvest` which is described in the [Scraps from the Loft pipeline](scraps_from_loft_pipeline.qmd).
 Note that neither of these sources allow sharing of transformed data. 
 Therefore, to replicate this repository it will be necessary to recreate any many of the data frames on the local computer. 
@@ -40,7 +40,11 @@ The following is a list of the components of this data frame with a brief descri
 
 - [Biber's 67 features](biber_features.md): all of Biber's 67 features explained and with examples as well as specific word and tag lists; taken from `pseudobiber`
 
-- Santa Barbara Pipeline [quarto](santa_barbara_corpus_pipeline.qmd)/[rendered](santa_barbara_corpus_pipeline.md): process for loading, cleaning, and organizing the Santa Barbara files
+- Santa Barbara Pipeline [quarto](santa_barbara_pipeline.qmd)/[rendered](santa_barbara_pipeline.md): process for loading, cleaning, and organizing the Santa Barbara files
+
+- Scraps from the Loft Pipeline [quarto](scraps_from_loft_pipeline.qmd)/[rendered](scraps_from_loft_pipeline.md): process for scraping, cleaning, and organizing the TV show transcripts
+
+- Dramaticity Pipeline [quarto](dramaticity_pipeline.qmd)/[rendered](dramaticity_pipeline.md): process for combining the two data sources, running the multidimensional analysis, and an exploration of the results
 
 - [data folder](data): contains supplemental documents listed below
 
@@ -49,9 +53,7 @@ The following is a list of the components of this data frame with a brief descri
   - [TV Shows Textfile](data/html): vector containing links to every TV show used in the analysis
   
   - [SB Corpus Files](data/SBCorpus/TRN): folder containing the folders for scraps from the loft
-
-- Scraps from the Loft Pipeline [quarto](scraps_from_loft_pipeline.qmd)/[rendered](scraps_from_loft_pipeline.md): process for scraping, cleaning, and organizing the TV show transcripts
-
-- Dramaticity Pipeline [quarto](dramaticity_pipeline.qmd)/[rendered](dramaticity_pipeline.md): process for combining the two data sources, running the multidimensional analysis, and an exploration of the results
+  
+- [figures and graphs](figures_graphs): folder containing all of the figures and graphs created in the pipelines
 
 
