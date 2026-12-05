@@ -2,11 +2,6 @@
 Zach Shultz
 2026-11-06
 
-## EXISTING piepline
-
-This pipeline was used for progress report 2, it has been updated to
-reflect the final analysis
-
 ## Prereqs
 
 In addition to tidyverse packages, `corrplot`, `mda.biber`, `spacyr`,
@@ -20,83 +15,16 @@ as described below.
 
 ``` r
 library(tidyverse)
-```
-
-    ── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
-    ✔ dplyr     1.2.1     ✔ readr     2.2.0
-    ✔ forcats   1.0.1     ✔ stringr   1.6.0
-    ✔ ggplot2   4.0.3     ✔ tibble    3.3.1
-    ✔ lubridate 1.9.5     ✔ tidyr     1.3.2
-    ✔ purrr     1.2.2     
-    ── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
-    ✖ dplyr::filter() masks stats::filter()
-    ✖ dplyr::lag()    masks stats::lag()
-    ℹ Use the conflicted package (<http://conflicted.r-lib.org/>) to force all conflicts to become errors
-
-``` r
 library(corrplot)
-```
-
-    corrplot 0.95 loaded
-
-``` r
 library(lme4)
-```
-
-    Loading required package: Matrix
-
-    Attaching package: 'Matrix'
-
-    The following objects are masked from 'package:tidyr':
-
-        expand, pack, unpack
-
-``` r
 library(mda.biber)
 library(spacyr)
-```
-
-    Warning: package 'spacyr' was built under R version 4.6.2
-
-``` r
 library(quanteda)
-```
-
-    Warning: package 'quanteda' was built under R version 4.6.2
-
-    Package version: 4.5.1
-    Unicode version: 15.1
-    ICU version: 74.1
-    Parallel computing: 8 of 8 threads used.
-    See https://quanteda.io for tutorials and examples.
-
-``` r
 library(udpipe)
-```
-
-    Warning: package 'udpipe' was built under R version 4.6.2
-
-``` r
 library(pseudobibeR)
-```
-
-    Warning: package 'pseudobibeR' was built under R version 4.6.2
-
-``` r
 library(RplotterPkg)
+library(ggplot2)
 ```
-
-    Warning: package 'RplotterPkg' was built under R version 4.6.2
-
-    Attaching package: 'RplotterPkg'
-
-    The following object is masked from 'package:ggplot2':
-
-        midwest
-
-    The following object is masked from 'package:datasets':
-
-        sleep
 
 ## Intro
 
@@ -107,10 +35,11 @@ the component data frames were assembled and where the data came from.
 
 This document is used to describe how the individual data frames were
 combined, the shape of the resulting data frame, and the steps of the
-analysis. Finally, it will briefly go over the results. If more details
-are needed to explain the steps of the MDA, see the [MDA
-document](mda.md). Final results and exploration of the analysis is
-documented in the [Dramaticity Analysis](final_report.md) document.
+analysis. Finally, it will also go over the results, define the
+dimensions, and conduct an analysis on relevant features. If more
+details are needed to explain the steps of the MDA, see the [MDA
+document](mda.md). A more formal exploration of the results is
+documented in the [Dramaticity Final Report](final_report.md) document.
 
 ## Creating all_transcripts DF
 
@@ -118,22 +47,18 @@ First, we load in the `tv_show_transcripts` pipeline as a csv.
 
 ``` r
 tv_show_df <- read.csv("private/tv_show_transcripts.csv")
-
-tv_show_df
 ```
 
 Then, we can load in the SB data frame.
 
 ``` r
-sb_files <- read.csv("private/sb_files.csv")
-
-sb_files
+sb_df <- read.csv("private/sb_data_frame.csv")
 ```
 
 Finally, we combine the two data frames.
 
 ``` r
-all_transcripts <- rbind(sb_files, tv_show_df)
+all_transcripts <- rbind(sb_df, tv_show_df)
 
 all_transcripts <- all_transcripts|>
   #renaming the first column to id and the second column to text as that is what is expected for the pseudobiber pipeline below
@@ -150,9 +75,9 @@ write_csv(all_transcripts, "private/all_transcripts.csv")
 ## Summary `all_transcripts`
 
 Below is some summary information about what is included in
-all_transcripts:
+all_transcripts.
 
-Number of rows and columns in our df and breakdown of genre
+Number of rows and columns in our df and breakdown of genre:
 
 ``` r
 nrow(all_transcripts)
@@ -213,8 +138,9 @@ all_transcripts |>
 ## Tagging all_transcripts and Getting Factor Loadings
 
 In order to parse the data, it is necessary to use spaCy to tag all of
-the words in the document. Then, an R package called `pseudobibeR` can
-be used to get the 67 linguistic features created by Biber. For more
+the words in the document. Luckily, `pseudobiber` has a built in, simple
+process for doing this. Then, another function from `pseudobiber` can be
+used to get the 67 linguistic features created by Biber. For more
 details on the process, see
 [here](https://github.com/browndw/pseudobibeR). Note that this package
 and the following were created by David Brown, a linguist at CMU!
@@ -234,27 +160,20 @@ Next, we will download an English parsing model through `udpipe`. This
 is essentially a wrapper that allows R users to run tagging and parsing.
 
 ``` r
-# 2. Parse with udpipe (the model is downloaded once)
-model <- udpipe_download_model(language = "english")
+# 2. Parse with udpipe. The model only needs to be downloaded once. For the first time, use code below.
+#if not loaded already in private folder, download
+if(!file.exists("private/english-ewt-ud-2.5-191206.udpipe"))
+  model <- udpipe_download_model(language = "english")
 ```
 
-    Downloading udpipe model from https://raw.githubusercontent.com/jwijffels/udpipe.models.ud.2.5/master/inst/udpipe-ud-2.5-191206/english-ewt-ud-2.5-191206.udpipe to C:/Users/justz/Dramaticity-Multidimensional-Analysis/english-ewt-ud-2.5-191206.udpipe
-
-     - This model has been trained on version 2.5 of data from https://universaldependencies.org
-
-     - The model is distributed under the CC-BY-SA-NC license: https://creativecommons.org/licenses/by-nc-sa/4.0
-
-     - Visit https://github.com/jwijffels/udpipe.models.ud.2.5 for model license details.
-
-     - For a list of all models and their licenses (most models you can download with this package have either a CC-BY-SA or a CC-BY-SA-NC license) read the documentation at ?udpipe_download_model. For building your own models: visit the documentation by typing vignette('udpipe-train', package = 'udpipe')
-
-    Downloading finished, model stored at 'C:/Users/justz/Dramaticity-Multidimensional-Analysis/english-ewt-ud-2.5-191206.udpipe'
-
-Once the above code has been run once, only the below code will be
-necessary to load in the model as below.
-
 ``` r
-ud_model <- udpipe_load_model(model$file_model)
+#if not already in private folder, assign to ud_model
+if(!file.exists("private/english-ewt-ud-2.5-191206.udpipe"))
+  ud_model <- udpipe_load_model(model$file_model)
+
+#if it is already in private, simply assign that to ud_model
+if(file.exists("private/english-ewt-ud-2.5-191206.udpipe"))
+  ud_model <- udpipe_load_model("private/english-ewt-ud-2.5-191206.udpipe")
 ```
 
 And parse each character in the corpus. This process takes some time,
@@ -264,11 +183,15 @@ around ten minutes.
 parsed <- udpipe_annotate(ud_model, x = as.character(corp), doc_id = docnames(corp), trace = 100)
 ```
 
-    2026-11-29 19:30:31.712329 Annotating text fragment 1/120
-    2026-11-29 19:43:15.561762 Annotating text fragment 101/120
+    2026-12-05 15:59:50.022674 Annotating text fragment 1/120
+    2026-12-05 16:09:06.141745 Annotating text fragment 101/120
+
+Note that we are also going to create a data frame version of parsed.
+This will be useful later on in the analysis section.
 
 ``` r
-parsed_df <- read_csv("private/parsed.csv")
+if(file.exists("private/parsed_df.csv"))
+  parsed_df <- read_csv("private/parsed_df.csv")
 ```
 
     Rows: 673797 Columns: 14
@@ -281,28 +204,34 @@ parsed_df <- read_csv("private/parsed.csv")
     ℹ Use `spec()` to retrieve the full column specification for this data.
     ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
 
+``` r
+if(!file.exists("private/parsed_df.csv")) 
+  parsed_df <- as.data.frame(parsed)
+
+if(!file.exists("private/parsed_df.csv"))
+  write_csv(parsed_df, "private/parsed_df.csv")
+```
+
 Finally, we can get the feature weights which will be used in the second
 half of functions. This function also takes some time to run, about 2-3
 minutes.
 
 ``` r
 # 3. Count the features: one row per document
-#since we've already created and saved this document, we can simply load it in as below
-#features <- biber(parsed)
+#if this document hasn't already been created and saved to private, save here
+if(!file.exists("private/features.csv"))
+  features <- biber(parsed)
 ```
+
+Code for saving features as a csv for later:
 
 ``` r
-features <- read_csv("private/features.csv")
+if(file.exists("private/features.csv"))
+  features <- read_csv("private/features.csv")
+
+if(!file.exists("private/features.csv"))
+  write_csv(features, "private/features.csv")
 ```
-
-    Rows: 120 Columns: 68
-    ── Column specification ────────────────────────────────────────────────────────
-    Delimiter: ","
-    chr  (1): doc_id
-    dbl (67): f_01_past_tense, f_02_perfect_aspect, f_03_present_tense, f_04_pla...
-
-    ℹ Use `spec()` to retrieve the full column specification for this data.
-    ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
 
 ## Getting Dimension Scores
 
@@ -313,17 +242,17 @@ each text and dimension scores.
 
 Once read in, the process described
 [here](https://cran.r-project.org/web/packages/mda.biber/vignettes/introduction.html)
-is used to run our first attempt at the MDA. This is the second half of
-David Brown’s pipeline!
+is used to run the MDA. This is the second half of David Brown’s
+pipeline!
 
-Note that the documents are being renamed below such that each
-individual file is represented by it’s category and no other
+Note that the documents are being given new names below such that each
+individual file is represented by it’s category without more specific
 information. For instance, each comedy TV show will only be known as
 comedy. This is necessary since we are comparing the groups as a whole.
 
 ``` r
-#ok so first we are assigning our data set to the variable d
-d <- features |>
+#first we are assigning our data set to the variable d
+features_grouped <- features |>
   #then, we are modifying a column called doc_id to rename columns that contain either "comedy", "drama" or "trn" with "comedy", "drama", and "natural". 
   mutate(doc_id = case_when(str_detect(doc_id, "comedy") ~ "comedy",
                             str_detect(doc_id, "drama") ~ "drama",
@@ -336,7 +265,7 @@ d <- features |>
 
 This changes the labels of the id column so that our groups are formed,
 turns them into factors, and removes any columns with 0 instances. Any
-features not observed should not be there to run a proper mda as below.
+features not observed should not be there to run a proper MDA as below.
 
 ## Determining Ideal Number of Factors
 
@@ -345,7 +274,7 @@ formed from the factor loadings. See the [MDA](mda.md) document for more
 details on this important decision.
 
 ``` r
-screeplot_mda(d)
+screeplot_mda(features_grouped)
 ```
 
 ![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-17-1.png)
@@ -374,9 +303,10 @@ features. While this step is expected for textual features, it is still
 nice to run to be sure.
 
 ``` r
-cor_m <- cor(d[,-1], method = "pearson")
+#cor below finds the covariance of our features
+variance_features <- cor(features_grouped[,-1], method = "pearson")
 
-corrplot(cor_m, type = "upper", order = "hclust", tl.col = "black", tl.srt = 45, diag = F, tl.cex = 0.5)
+corrplot(variance_features, type = "upper", order = "hclust", tl.col = "black", tl.srt = 45, diag = F, tl.cex = 0.5)
 ```
 
 ![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-18-1.png)
@@ -392,13 +322,13 @@ the significant feature loadings within each dimension (\>.35).
 
 ``` r
 #now for the actual mda, factors is set equal to 2 because of the screeplot results
-m <- mda_loadings(d, n_factors = 2)
+mda_results <- mda_loadings(features_grouped, n_factors = 2)
 ```
 
 And below we can see these mean values:
 
 ``` r
-dimension_scores <- attributes(m)$group_means
+dimension_scores <- attributes(mda_results)$group_means
 
 dimension_scores
 ```
@@ -409,9 +339,9 @@ dimension_scores
     3 natural -1.5872649  10.062564
 
 Immediately, we can see a substantial difference between Factor 1 and
-Factor 2. While Drama scores quite distinctly from the other two groups
-in Factor 1, Natural language is quite different along Factor 2. A
-deeper analysis of the differences between these two factors will likely
+Factor 2. While drama scores quite distinctly from the other two groups
+in Factor 1, natural is quite distinct from the TV show groups in Factor
+2. A deeper analysis of the differences between these two factors will
 lead to a better understanding of where dramaticity comes into play.
 These differences can be even better visualized in graphic form.
 
@@ -419,7 +349,7 @@ Below are the highest correlation features by factor.
 
 ``` r
 #values arranged in descending order for factor 1
-attributes(m)$loadings |> arrange(-Factor1)
+attributes(mda_results)$loadings |> arrange(-Factor1)
 ```
 
                                       Factor1      Factor2
@@ -493,8 +423,8 @@ attributes(m)$loadings |> arrange(-Factor1)
 
 ``` r
 #values arranged in descending order for factor 1
-#note that m contains the raw values while specifying loadings gets us the values normalized around 0
-attributes(m)$loadings |> arrange(-Factor2)
+#note that mda_results contains the raw values while specifying loadings gets us the values normalized around 0
+attributes(mda_results)$loadings |> arrange(-Factor2)
 ```
 
                                       Factor1      Factor2
@@ -566,20 +496,12 @@ attributes(m)$loadings |> arrange(-Factor2)
     f_07_second_person_pronouns  -0.353892475 -0.680125719
     f_43_type_token               0.373395321 -0.838171465
 
-If we consider Drama TV shows to generally have language that is more
-exaggerated compared to comedy TV shows and real life, then we could
-posit that dimension 1 is more likely to reflect the dimension of
-dramaticity. It is likely that dimension 2, then, more reflects
-differences between natural discourse and TV show discourse that are
-shared between the drama and comedy genre. A further analysis of the
-specific features involved will likely support this.
-
-Given this hypothesis, for now we will focus on dimension 1.
+Below, we can see each of our groups along both dimensions.
 
 ``` r
 #mapping the mean dimension scores centered around 0
-d1_stick <- stickplot_mda(m, n_factor = 1)
-d2_stick <- stickplot_mda(m, n_factor = 2)
+d1_stick <- stickplot_mda(mda_results, n_factor = 1)
+d2_stick <- stickplot_mda(mda_results, n_factor = 2)
 
 #now we can increase the size of the text and make it bold
 d1_stick <- d1_stick + 
@@ -593,6 +515,7 @@ d1_stick$layers[[2]]$aes_params$size <- 5
 d2_stick <- d2_stick + 
   theme(axis.title = element_text(size = 20, face = "bold"))
 
+#here we are increasing the size of some of the aesthetic layers. This makes it easier to see the group names and their circles on the graph
 d2_stick$layers[[1]]$aes_params$size <- 5
 d2_stick$layers[[2]]$aes_params$size <- 5
 
@@ -615,7 +538,7 @@ to see how the different groups are on opposite ends of the spectrum for
 this dimension.
 
 ``` r
-heatmap_mda(m, n_factor = 1)
+heatmap_mda(mda_results, n_factor = 1)
 ```
 
     Registered S3 method overwritten by 'car':
@@ -624,29 +547,191 @@ heatmap_mda(m, n_factor = 1)
 
 ![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-24-1.png)
 
+``` r
+heatmap_mda(mda_results, n_factor = 2)
+```
+
+![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-24-2.png)
+
 By including the relevant features, things become even clearer. One
 important reminder is that highly positive and highly negative features
 (such as mean word length and adverbs) are in a trade off relationship.
 Among these groups, as the mean length of a word increases we would
 expect fewer adverbs to be present and vice versa.
 
-Two immediate thoughts based on this graph:
-
-- it is suprising that emphatics are less likely to occur in drama TV
-  show transcripts
-
-- it is surprising that adverbs are also so unlikely in drama TV show
-  transcripts
-
-It will be important to sample some of the tags for these documents to
-better understand what is causing these rates. What sorts of words are
-being tagged as adverbs so frequently in the SB files?
-
-## Linear Mixed Effect Model
+## Running a Linear Model
 
 A good next step in the analysis is to determine whether these groupings
 are significantly different along their dimensions. In other words, how
-well do the dimensions and their features predict a given group.
+well do the dimensions and their features predict a given group. Biber
+uses a general linear model to test this. Group will be the independent
+variable and factor score will be the dependent variable.
+
+To do this, we will first need a data frame made up of the loadings for
+each document. Then, we will have to ensure that the data is ordered by
+order in the data frame, not alphabetized.
+
+``` r
+#make m into a data frame of the factor loadings separated by factor
+m_df_1 <- mda_results |>
+  select(group, Factor1) |>
+  as.data.frame()
+
+m_df_2 <- mda_results |>
+  select(group, Factor2) |>
+  as.data.frame()
+```
+
+``` r
+#ok we need to make sure group is ordered properly
+m_df_1$group <- as.factor(m_df_1$group)
+
+m_df_2$group <- as.factor(m_df_1$group)
+```
+
+Next, we should take a look at the data summary statistics
+
+``` r
+summary(m_df_1)
+```
+
+         group       Factor1        
+     comedy :28   Min.   :-30.0452  
+     drama  :32   1st Qu.: -8.3488  
+     natural:60   Median : -0.7361  
+                  Mean   :  0.0000  
+                  3rd Qu.:  7.3407  
+                  Max.   : 52.0611  
+
+``` r
+summary(m_df_2)
+```
+
+         group       Factor2       
+     comedy :28   Min.   :-17.951  
+     drama  :32   1st Qu.: -9.940  
+     natural:60   Median : -3.391  
+                  Mean   :  0.000  
+                  3rd Qu.: 10.658  
+                  Max.   : 21.301  
+
+From the above summary, we can see that our mean is 0, since these
+numbers of have been standardized around 0.
+
+And now we can create our models. We will get an analysis of variance
+table as well as a summary statistics table with p-value, f-value, and r
+squared being the main units to report and consider.
+
+``` r
+model_d1 <- lm(Factor1 ~ group, data = m_df_1)
+
+anova(model_d1)
+```
+
+    Analysis of Variance Table
+
+    Response: Factor1
+               Df Sum Sq Mean Sq F value Pr(>F)
+    group       2    511  255.50  1.3082 0.2742
+    Residuals 117  22851  195.31               
+
+``` r
+summary(model_d1)
+```
+
+    Call:
+    lm(formula = Factor1 ~ group, data = m_df_1)
+
+    Residuals:
+        Min      1Q  Median      3Q     Max 
+    -28.458  -7.477  -1.385   6.717  53.648 
+
+    Coefficients:
+                 Estimate Std. Error t value Pr(>|t|)
+    (Intercept)   -0.4064     2.6411  -0.154    0.878
+    groupdrama     3.7381     3.6164   1.034    0.303
+    groupnatural  -1.1809     3.1985  -0.369    0.713
+
+    Residual standard error: 13.98 on 117 degrees of freedom
+    Multiple R-squared:  0.02187,   Adjusted R-squared:  0.005153 
+    F-statistic: 1.308 on 2 and 117 DF,  p-value: 0.2742
+
+We can see from both the analysis of variance table and the summary of
+the model that the groups’ mean scores in D1 are not significantly
+different. Only about 2% of the variance in the scores is being detected
+and p\>.05.
+
+``` r
+model_d2 <- lm(Factor2 ~ group, data = m_df_2)
+
+anova(model_d2)
+```
+
+    Analysis of Variance Table
+
+    Response: Factor2
+               Df  Sum Sq Mean Sq F value    Pr(>F)    
+    group       2 12159.9  6080.0   265.3 < 2.2e-16 ***
+    Residuals 117  2681.4    22.9                      
+    ---
+    Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+``` r
+summary(model_d2)
+```
+
+    Call:
+    lm(formula = Factor2 ~ group, data = m_df_2)
+
+    Residuals:
+         Min       1Q   Median       3Q      Max 
+    -13.4417  -2.5845   0.2363   2.9391  11.2379 
+
+    Coefficients:
+                 Estimate Std. Error t value Pr(>|t|)    
+    (Intercept)   -9.6413     0.9047 -10.657   <2e-16 ***
+    groupdrama    -0.7899     1.2388  -0.638    0.525    
+    groupnatural  19.7038     1.0957  17.984   <2e-16 ***
+    ---
+    Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+    Residual standard error: 4.787 on 117 degrees of freedom
+    Multiple R-squared:  0.8193,    Adjusted R-squared:  0.8162 
+    F-statistic: 265.3 on 2 and 117 DF,  p-value: < 2.2e-16
+
+To the contrary, for D2 the groups’ mean scores do appear to be
+significantly different. D2 is accounting for about 81% of the variance
+and the p-value is highly significant.
+
+Checking residuals for bell curve shape.
+
+``` r
+res_d1 = (residuals(model_d1))
+
+res_d1 |>
+  data.frame() |>
+  ggplot(aes(x = res_d1)) +
+  geom_histogram()
+```
+
+    `stat_bin()` using `bins = 30`. Pick better value `binwidth`.
+
+![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-30-1.png)
+
+``` r
+res_d2 = (residuals(model_d2))
+
+res_d2 |>
+  data.frame() |>
+  ggplot(aes(x = res_d2)) +
+  geom_histogram()
+```
+
+    `stat_bin()` using `bins = 30`. Pick better value `binwidth`.
+
+![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-30-2.png)
+
+Both histograms show fairly minimal skew.
 
 ## Defining Dimensions
 
@@ -656,7 +741,7 @@ order of their significance or how strongly they seem to occur within
 the dimension.
 
 ``` r
-loadings <- attributes(m)$loadings
+loadings <- attributes(mda_results)$loadings
 
 #creating a new document of just the loadings
 loadings
@@ -730,6 +815,10 @@ loadings
     f_65_clausal_coordination    -0.132609072  0.777277681
     f_66_neg_synthetic            0.019475331 -0.479669445
     f_67_neg_analytic            -0.428958862  0.874282781
+
+Below, we are splitting the dimensions up into their own data frames and
+only keeping loadings above the postive threshold or below the negative
+threshold.
 
 ``` r
 #we have set our threshold at .35 or -.35 as is standard
@@ -832,84 +921,179 @@ dim2
     f_16_other_nouns            -0.4008750
     f_44_mean_word_length       -0.3608020
 
-### Dimension 1 - Should this incorporate other literature? Probably
+Above we can see each factor with only it’s total number of significant
+features organized from most significant to least significant, first
+positive then negative.
+
+``` r
+nrow(dim1)
+```
+
+    [1] 28
+
+``` r
+nrow(dim2)
+```
+
+    [1] 20
+
+Dimension 1 is slightly larger with 28 significant features while
+Dimension 2 has 20 significant features.
+
+## Interpreting the Dimensions
+
+We will now interpret each of the dimensions. The exploration follows
+Biber’s recommended procedure. For a full list of the features with
+examples, see Biber [Features](biber_features.md). These interpretations
+make use of various past literature by Biber, Kozloff, Bednarek, and
+Quaglio. See the [Final Report](final_report.md) for more details on
+these sources.
+
+### Dimension 1
+
+``` r
+d1_stick
+```
+
+![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-34-1.png)
 
 Dimension 1 is slightly larger and is composed of 15 positive features
 and 13 negative ones. It is possible that this dimension is a bit
-overloaded (in the sense that it is trying to descirbe multiple
+overloaded (in the sense that it is trying to describe multiple
 underlying dimensions at the same time) which makes it more challenging
-to interpret. It groups Comedy and Natural discourse closer together on
-one end and Drama on the other.
+to interpret. It groups comedy and natural discourse closer together on
+one end and drama on the other.
 
-Many of the positive features essentially boil down to higher
-information density. This fits in with Kozloff’s idea that one key ways
-TV show dialogue differs from natural discourse is “communication of the
-narrative” (p. 33). Mean word length, prepositions, higher nouns overall
-(other nouns), nominalizations, agentless passives, and gerunds, which
-make up the five largest weights, all suggest that their texts are more
-focused on information and specificity (Biber 105-106). TTR and phrasal
-coordination, while less significant, also suggest this idea of more
-densely packed information with a need to express ideas faster. TTR
-could also be suggesting that natural discourse is more repetitive (or
-involved) which it likely is (`source`). This makes sense for the drama
-category as a genre distinction since often drama have more convoluted
-plots and need to communicate the narrative to viewers through dialogue
-(Kozloff).
+``` r
+#positive features
+dim1 |>
+  filter(!str_detect(Factor1, "-"))
+```
 
-Elaborated explanation specific to verbal explanations: For verbal
-communication, several features have been considered methods for quickly
-expanding on information in a verbal context. Passed participle WHIZ and
-present participle whiz allow for elaboration on nouns more fluidly in
-conversation (Biber 105) and *that* in object position is similarly a
-way to elaborate on topics in conversation. The high use of these again
-suggests that drama particularly uses dialogue as a way to transfer
-information.
+                                   Factor1
+    f_44_mean_word_length        0.9176187
+    f_39_prepositions            0.7913993
+    f_16_other_nouns             0.7482547
+    f_14_nominalizations         0.6680695
+    f_17_agentless_passives      0.6521410
+    f_40_adj_attr                0.5352928
+    f_15_gerunds                 0.4568822
+    f_18_by_passives             0.4568342
+    f_27_past_participle_whiz    0.4283332
+    f_28_present_participle_whiz 0.4218543
+    f_30_that_obj                0.4063121
+    f_57_verb_suasive            0.3925104
+    f_43_type_token              0.3733953
+    f_31_wh_subj                 0.3677668
+    f_64_phrasal_coordination    0.3533037
 
-Attributive adjectives
+**High Information Density:** Most of the positive features essentially
+boil down to higher information density. This fits in with Kozloff’s
+idea that one key ways TV show dialogue differs from natural discourse
+is “communication of the narrative” (p. 33). `Mean word length`,
+`prepositions`, higher nouns overall (`other nouns`), `nominalizations`,
+`agentless passives`, `attributive adjectives`, and `gerunds`, which
+make up the six largest weights, all suggest that their texts are more
+focused on information, specificity, and description (Biber,
+pp. 105-106). Higher counts of nouns and other nominative forms suggest
+this high information load. `TTR` supports this through a greater count
+of new words rather than repeated ones, which could also come from the
+more complex, sometimes fantastical, settings for drama. `TTR` could
+also be suggesting that natural discourse is more repetitive (or
+involved). `Phrasal coordination`, while much less significant, also
+suggest this idea of more densely packed information through introducing
+more entities. These features make sense for the drama category as a
+genre distinction since often dramas have more convoluted plots and need
+to communicate the narrative to viewers through dialogue (Kozloff). To
+the contrary, comedies often place less emphasis on complex plots and
+are generally situated in a normal, grounded world.
 
-The above features could be considered a more practical, intuitive
-aspect of TV shows. Since they are constrained to a limited time frame
-and meant to be entertaining, they are often more information dense
-(`source`). While this could certainly contribute to the dialogue
-“sounding” more dramatic, some other features more suggest this notion.
-While less significant on this dimension (possible because comedy is
-closer on them).
+**Elaborated verbal explanation:** For verbal communication, several
+features have been considered methods for quickly expanding on
+information in a verbal context. `Passed participle WHIZ` and
+`present participle whiz` allow for elaboration on nouns more fluidly in
+conversation (Biber, p. 105) and `'that' in object position` is
+similarly a way to elaborate on topics in conversation. The high use of
+these suggest that drama uses dialogue as a way to transfer information
+to the viewer (Kozloff, Bednarek).
 
-agentless passives, by passives, and verb suasives
+**Technical Language:** `Agentless passives` and `by passives`
+co-occurring could suggest more technical language where the emphasis is
+on procedure (Biber, p. 112). A fairly large portion of drama TV shows
+were procedurals of some kind and some were medical based TV shows.
+These types of settings might use these constructions more often because
+of that setting.
 
-As for the negative features, we have many that pattern
-straightforwardly as “high information.” These include
+**Persuasion:** Lastly, `verb suasives` are [persuasive
+verbs](biber_features.md). These do not fit very clearly with the other
+features, but their co-occurrence suggests that in addition to high
+information loads, drama also features characters that are often making
+requests or demands of each other. This may be one of the few features
+worth looking at from dimension 1 for dramaticity.
+
+``` r
+#negative features
+dim1 |>
+  filter(str_detect(Factor1, "-"))
+```
+
+                                   Factor1
+    f_42_adverbs                -0.6077775
+    f_09_pronoun_it             -0.5405703
+    f_49_emphatics              -0.5268339
+    f_03_present_tense          -0.4810986
+    f_12_proverb_do             -0.4672230
+    f_56_verb_private           -0.4512549
+    f_10_demonstrative_pronoun  -0.4333132
+    f_67_neg_analytic           -0.4289589
+    f_19_be_main_verb           -0.3952263
+    f_59_contractions           -0.3808577
+    f_06_first_person_pronouns  -0.3761323
+    f_23_wh_clause              -0.3627881
+    f_07_second_person_pronouns -0.3538925
+
+**Low information density:** Multiple features suggest low information
+density, inversely occurring with the positive features. These include
+`adverbs`, `pronount it`, `emphatics`, `proverb do`, `private verbs`,
+`demonstrative pronouns`, `analytic negatives`, `be as the main verb`,
+`contractions`, `1st person pronouns`, `WH clauses`, and
+`2nd person pronouns`. In other words, every feature except for
+`past tense` relates almost directly to Biber’s first dimension of
+information density.
+
+**Narratives:** Unusually low rates of past tense most likely suggests
+dramas rarely use narratives in their dialogue. This has been found to
+be the case by Quaglio and will be mirrored in dimension 2.
 
 In conclusion, dimension 1 generally measures the different information
 loads that are being carried depending on the type of discourse being
 depicted. When looking at the average natural conversation (which varies
 greatly) we see a lower information density. Much of the space of
-language in conversation is taken up by repetitions, indexicalities, and
-stance taking. These features are usually not meant to convey meaning to
-an interlocutor that is not present (ie an audience). Drama, on the
-other hand, needs to move the plot forward. Comedy generally falls
-somewhere in between, but depending on the particular feature it can
-lean quite far away from natural discourse. Real natural discourse also
-shows clausal features that show more impromptu methods of elaboration.
-This suggests that this dimension also takes into acount methods of
-elaboration.
+language in conversation is taken up by repetitions. Natural discourse
+is highly interactive and usually informal and casual. Al-Surmi and
+Quaglio have found that comedy patterns more similarly to natural
+discourse in this way.
 
-So, dimension 1 can be described as: **high information and planned
-elaboration - low information and high indexicality/impromptu
+These features showcase that dialogue in drama is often meant to convey
+meaning to an interlocutor that is not present (ie an audience)
+(Kozloff, Bednarek). Real natural discourse also shows clausal features
+that show more impromptu methods of elaboration. This suggests that this
+dimension also takes into account methods of elaboration. It is worth
+remembering that this dimension did not find significant differences in
+the group mean scores. This is likley because among all three groups,
+the information density varies greatly.
+
+Dimension 1 can be described as: **high information and planned
+elaboration - low information and high interactivity/impromptu
 elaboration**
-
-It makes sense, then, that comedy is grouped somewhat closer to drama.
-Comedy has been shown in Quaglio and Al-Surmi and other works to be
-close to natural discourse in a number of ways. And the plot of comedy
-generally requires less exposition through dialogue. And as a final
-reminder, this dimension is not as effective at dividing even drama from
-natural discourse. In part, that is because some (even many) forms of
-natural discourse will require high information and more planned
-elaboration. This dimension is less reliable.
 
 ### Dimension 2
 
-Dramaticity
+``` r
+d2_stick
+```
+
+![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-37-1.png)
 
 This dimension has much more promise to showcase those features that
 represent dramaticity. It is a smaller dimension made up of only 11
@@ -918,114 +1102,148 @@ the positive side while Comedy and Drama are grouped on the negative
 side. Already, this seems to suggest a dimension that is better dividing
 TV show discourse from Natural discourse.
 
-Some of the positive features are repeated from dimension 1, suggesting
-that these are particularly potent features for creating an cline
-displaying natural-comedy-drama. These include contractions, negative
-analytics, demonstrative pronoun, and pronoun it. All of these suggest
-that for the dramas sampled, there is a specific and clear nature to the
-language compared with natural discourse. Contractions and negative
-synthetic elements are both easier to use with processing constraints
-such as in a real conversation (`source`). TV shows are pre-written and
-rehearsed, so these processing constraints are not an issue. And as
-mentioned at length in the first dimension, they want the audience to
-follow the dialogue easily. Demonstrative pronouns and pronoun it have
-lower weights but generally suggest the same differences above. Both are
-ways of quickly referring to things throughout the conversation,
+``` r
+#positive features
+dim2 |>
+  filter(!str_detect(Factor2, "-"))
+```
+
+                                 Factor2
+    f_59_contractions          0.9743389
+    f_67_neg_analytic          0.8742828
+    f_65_clausal_coordination  0.7772777
+    f_54_modal_predictive      0.6947505
+    f_08_third_person_pronouns 0.5006190
+    f_61_stranded_preposition  0.4989287
+    f_01_past_tense            0.4030985
+    f_10_demonstrative_pronoun 0.3941492
+    f_09_pronoun_it            0.3889476
+    f_38_other_adv_sub         0.3854133
+    f_50_discourse_particles   0.3705830
+
+**Vagueness and Informality:** Some of the positive features are
+repeated from dimension 1, suggesting that these are particularly potent
+features for creating an cline displaying natural-comedy-drama. These
+include `contractions`, `negative analytics`, `demonstrative pronoun`,
+and `pronoun it`. All of these suggest that for the TV shows sampled,
+there is a specific and clear nature to the language compared with
+natural discourse (Biber). `Contractions` and `negative analytic`
+elements are both easier to use with processing constraints such as in a
+conversation (Biber, p. 106). TV shows are pre-written and rehearsed, so
+these processing constraints are not an issue. And as mentioned at
+length in the first dimension, TV show writers want the audience to
+follow the dialogue easily. `Demonstrative pronouns` and `pronoun it`
+have lower weights but generally suggest the same differences above.
+Both are ways of quickly referring to things throughout a conversation,
 representing high interactivity. However for TV shows, high use of these
-functions can come off as repetitive or even dull (`source`).
+functions can come off as unclear or vague (Quaglio). Quaglio discusses
+informality and vagueness as being features where comedy and natural
+discourse differ. For his comparison, he found the Friends was even
+*more* informal than natural discourse. However, we seem to have a more
+nuanced finding. Features like `discourse particles` and
+`stranded prepositions` both co-occur positively on dimension 2. These
+features mark some amount of informality. Many of the vague features
+listed above can also come off as less formal.
 
-One overarching difference Quaglio focused on was that language is
-informal. For his comparison, he found the Friends was even *more*
-informal than natural discourse. However, a more complex finding here
-seems to be appearing. Features like discourse particles and stranded
-prepositions both co-occur positively with the positive side of
-dimension 2. These features are all marking some amount of informality.
-It is worth noting that many of the features in the previous paragraph
-could be grouped here. So, degree of informality seems to be one
-interpretation of the features so far. It is worth investigating why
-Quaglio’s findings differed. One likely explanation is that due to a
-wider range of settings, there are simply too many TV shows in both
-comedy and drama that have reason to be more formal. Indeed, Friends
-could even be an outlier relative to the comedy genre in terms of
-informality.
+**Narrative Language:** `Third person pronouns` and `past tense` are
+associated with narrative language (Biber p. 109). Quaglio has an entire
+chapter devoted to differences in how narratives are portrayed in
+natural discourse versus television. Ultimately, both mediums make use
+of narratives, but natural discourse seems to use it far more often. In
+this way, the findings of this dimension comparison mirror findings by
+Quaglio.
 
-Third person pronouns and past tense could be associated with narrative
-language. Quaglio has an entire chapter devoted to differences in how
-narratives are portrayed in natural discourse versus television.
-Ultimately, both mediums make use of narratives, but natural discourse
-seems to use it more often. In this way, the findings of this dimension
-comparison seem to mirror findings by Quaglio. Story-telling is not
-prominent in either, but TV shows engage in it even less. Why is this?
+**Impromptu elaboration:** Next, we have `clausal coordination` and
+`adverbial subordinators`. These are all discourse features that show
+that natural discourse features more impromptu elaborations. In a TV
+show, lots of elaboration is somewhat reserved for special moments like
+monologues. For example, `clausal coordinators`, a highly weighted
+feature, exemplifies how often people combine clauses using conjunctions
+in natural discourse. An easy way to clarify what you are saying,
+expand, and carry on conversation is to coordinate a new conjunction
+(Biber). `Adverbial subordinators` function similarly. We saw in
+dimension 1 that drama had elaboration, but it was more planned
+elaboration in comparison.
 
-And lastly, for the positive features, we have clausal coordination,
-predictive modals, adverbial subordinators. These are all discourse
-features that show that natural discourse features more elaborations. In
-a TV show, lots of elaboration is somewhat reserved for special moments
-like monologues. For example, clausal coordinators, a very highly
-weighted feature, exemplifies how often people combine clauses using
-conjunctions in natural discourse. An easy way to clarify what you are
-saying, expand, and carry on conversation is to coordinate a new
-conjunction (`source`). Adverbial subordinators and predictive modals
-are very similar in this sense.
+**Softened Argumentation:** `Predictive modals` are somewhat on their
+own. They were the only significant modal found in either dimension. A
+micro-analysis later on might help us better explain their presense.
 
-For negative features, TTR and synthetic negatives contrast the first
-paragraph discussing positive features. They suggest that the texts
-within Drama and Comedy are less spontaneous or elaborated, which makes
-sense.
+``` r
+#negative features
+dim2 |>
+  filter(str_detect(Factor2, "-"))
+```
 
-Higher rates of both second and first persons pronouns and indefinite
-pronouns deserve some attention. This suggests a distinct difference in
-the manner of conversations happening in comedy and drama versus natural
-discourses. Basically, while natural discourses feature a bit more story
-telling and discussing of other people or discussion of the past, drama
-and comedy TV shows feature *a lot* more discussion of individuals
-within the conversation or discussion of people more generally. This
-could be because TV show characters are often “egotistical”, they focus
-on themselves and those immediately around them. Indefinite pronouns
-specifically could also be a result of the common importance of tension
-coming from the unknown. For example in procedurals we often see
-conversations like “somebody died” or “anybody could have done it”.
+                                   Factor2
+    f_43_type_token             -0.8381715
+    f_07_second_person_pronouns -0.6801257
+    f_13_wh_question            -0.5631423
+    f_66_neg_synthetic          -0.4796694
+    f_11_indefinite_pronouns    -0.4286422
+    f_24_infinitives            -0.4127683
+    f_06_first_person_pronouns  -0.4104860
+    f_16_other_nouns            -0.4008750
+    f_44_mean_word_length       -0.3608020
 
-WH questions deserves it’s own explanation. This feature has actually
-been found to be more frequent in TV show discourse before, and has been
-studied by Bednarek. Basically, it is well accounted that wh-questions
-are more common in TV show discourse. Why is this? This is one of those
-very cool linguistic characteristics that actually suggests dramaticity!
-In a TV show, questions create intrigue, explain the plot, raise the
-stakes, and create exciting dialogue. NOTE – Bednarek finds the most
-common trigrams for wh questions, this would be so cool to see for our
-corpus!!
+**Specificity:** For negative features, `TTR`, `other nouns`, and
+`mean word length` are opposites of vagueness and impromptu elaboration
+respectively. `TTR` suggests that both genres use more specialized terms
+and more specific language. High counts of nouns, similar to the first
+dimension, suggest more information density and more specificity.
+`Synthetic negatives` require more processing and again suggest the
+pre-written nature of TV show scripts. However, we see some nuance.
+`Indefinite pronouns` are also linked with more vague language, but they
+seem to be occurring less often in natural discourse and more often in
+TV show dialogue. This is more in line with Quaglio’s finding that the
+sitcom Friends uses more informal language (though `indefinite pronouns`
+are not specifically mentioned in his analysis). To that end, we can say
+that while some aspects of the language in TV shows may be more
+specified, there are also parts that are more vague. It is possible that
+in procedural TV shows in particular, `indefinite pronouns` come up
+frequently for introducing and discussing less important or unknown
+characters while in natural discourse this is not necessary as often.
 
-Infinites are also somewhat difficult to place on their own. Similar to
-suasive verbs in dimension 1, they have been linked to persuasive
-elements in text. However, if it were about persuassion, we would expect
-to see more examples of other elements that suggest persuassion mixed in
-such as verb suasives and various types of modals. In fact, we see the
-opposite. Predictive modals are positive in dimension 2, meaning
-infinitives are in complementary distribution with them. Why then are
-infinitives found in dimension 2? From a more micro-analysis of the
-texts, it seems that infinitives occur more in drama (and to some extent
-comedy) because they are a means of expressing a character’s internal
-desires or feelings. Expressions such as “want to” are particularly
-prevalant.
+**Planned elaboration:** `Synthetic negatives` require more processing
+compared to `analytic negatives` and could therefore suggest the
+pre-written nature of TV show scripts (Biber).
 
-Other nouns and mean word length have the smallest weight on the
-negative side for dimension 2. So, while we are still seeing some
-evidence of longer words and more nouns, it is not as evident as in
-dimension 1. Still, it is quite clear that comedy and drama both have
-slightly longer words on average and more nouns. As has been stated,
-this is likely a result of the higher information density of TV shows.
+**Narratives:** Higher rates of both `second` and
+`first persons pronouns` directly relates to the narrative component. In
+Biber’s fourth dimension, these features inversely co-occur with
+narratives suggesting that drama and comedies utilize narratives far
+less than natural discourse.
 
-In conclusion, Dimension 2 is closely related to Dimension 1 and there
-is certainly some cross-over. However, rather than a focus on
+**Character Desires (and more):** A couple features appear to be quite
+multi-functional in their use. **Infinitives** are somewhat difficult to
+place. Similar to `suasive verbs` in dimension 1, they have been linked
+to persuasive elements in text. However, if it were about persuasion, we
+would expect to see more examples of other elements that suggest
+persuasion mixed in such as `verb suasives` and various types of
+`modals`. In fact, we see the opposite. `Predictive modals` are positive
+in dimension 2, meaning `infinitives` are in complementary distribution
+with them. It is possible that more formal or emphatic methods of
+persuasion are used in TV show discourse, but there is not necessarily
+evidence of `infinitives` being more emphatic. Why then are
+`infinitives` found in dimension 2? From a more micro-analysis of the
+texts, it seems that `infinitives` occur more in drama (and to some
+extent comedy) because they are a means of expressing a character’s
+internal desires or feelings. Expressions such as “want to” are
+particularly prevalent. `WH-questions` deserves their own explanation.
+This feature has actually been found to be more frequent in TV show
+discourse before, and has been studied by Bednarek, Quaglio, and
+Kozloff. Basically, it is well accounted that `WH-questions` are more
+common in TV show discourse. In a TV show, questions create intrigue,
+explain the plot, raise the stakes, and are a method for revealing
+character’s inner thoughts and feelings.
+
+In conclusion, dimension 2 is related to dimension 1 in some ways and
+there is certainly some cross-over. However, rather than a focus on
 information extent and methods of elaboration, it focuses more on the
-form the content takes and the sorts of structures required, namely more
-formality (contractions, stranded prepositions), character focus
-(wh-questions), and infrequent narrations. While narrative features are
-not common in any discourse (compared to, say, a novel), there is a
-clear division in which natural discourses engage in fairly frequent
-narratives but TV show dialogues restrict them to monologues and special
-moments (`source`).
+form the content takes and the sorts of structures required. Namely, it
+characterizes TV shows as more formal (contractions, stranded
+prepositions), character focused (wh-questions), and containing
+infrequent narrations.
 
 We could then describe this dimension as **informal/vague and relatively
 narrative to formal/clear and character driven**
@@ -1035,13 +1253,13 @@ narrative to formal/clear and character driven**
 So, which features can be said to represent dramaticity? In a sense, all
 of them. While a distinction can be made (or indeed many distinctions)
 between the manner in which these features make a text *seem* more
-dramatic (what their function is within TV shows), those distinctions
+dramatic (what their function is within a discourse), those distinctions
 are debated in the literature and often depend on the particular show. A
-TV show that consists of friends talking over the dinner able versus one
-with doctors performing operations will obviously differ. However, the
-beauty of a multidimensional analysis which looks at various genres is
-that we can see broad patterns that still sneak through for any given TV
-show or natural discourse.
+TV show that consists of friends talking over the dinner table versus
+one with doctors performing operations will obviously differ. However,
+the use of a multidimensional analysis which looks at various genres is
+that we can see broad patterns that often occur for any given TV show or
+natural discourse.
 
 Our two dimensions are currently:
 
@@ -1051,7 +1269,7 @@ information and high indexicality/impromptu elaboration**
 **Dimension 2: informal/vague and relatively narrative to formal/clear
 and character driven**
 
-But another, less specific way of putting them would be:
+But another, more general way of putting them would be:
 
 **Dimension 1: Plot/Content heavy - Plot/Content light**
 
@@ -1060,26 +1278,28 @@ But another, less specific way of putting them would be:
 While this interpretation is not perfect, it lines up well with other
 literature. Quaglio examines 3 characteristics for which comedy is
 distant from Natural discourse: “Vague language, Emotional language,
-Informal Language, and Narrative language” (`source`). While Quaglio is
-only looking at one comedy and no TV shows from the drama genre,
-informality, vagueness, and narrativity were all present in Dimension 2
-to some extent. Some of these did not match Quaglio’s findings (notably
-formality), but that could be for a variety of reasons. From Kozloff’s
+Informal Language, and Narrative language.” While Quaglio is only
+looking at one comedy and no TV shows from the drama genre, informality,
+vagueness, and narratives were all present in Dimension 2 to some
+extent. Some of these did not match Quaglio’s findings (notably
+vagueness), but that could be for a variety of reasons. From Kozloff’s
 perspective, at least 3 features, “anchorage of the diegesis and
 characters,” “character revelation,” and “opportunities for ‘star
-turns,’” are present to some extent in Dimension 2 as well (`source`).
-Additionally, wh-questions, explored by Bednarek, emerge as a prevelant
-feature. All of this suggests that Dimension 2 is stronger and matches
-findings from previous literature.
+turns,’” are present to some extent in dimension 2 as well.
+Additionally, WH-questions, explored by Bednarek, emerge as a prevalent
+feature. All of this suggests that dimension 2 is stronger and matches
+findings from previous literature. On top of this, we see from the
+results of our linear model that the differences in mean scores is
+significant for dimension 2.
 
 It is time to dive into some specific examples to provide evidence for
 these dimensions and to explore which particular features may best
 showcase dramaticity. Based on a review of previous literature, the
 factor weights, and with a general preference for dimension 2, three
-categories have been created to explain how this dimension predicts a
-texts position.
+categories have been created to explain how dramaticity emerges from
+dimension 2.
 
-Interactivity and evidentiality:
+Interactivity:
 
 - predictive modals
 
@@ -1093,48 +1313,34 @@ Character focus:
 
 - infinitives
 
-Narrativity:
+Narratives:
 
 - third person pronouns
 
 - past tense
 
-To do this, we will need a data frame created from `parsed` from which
-we can find particular patterns, get examples, and create common
-pairings. Luckily, we have actually already done this! There is a very
-simple expression we can use to create a data frame from a udpipe which
-was accomplished above.
+- second person pronouns
+
+- first person pronouns
+
+To explore these features, we will need to load in the data frame
+created from `parsed` from which we can find particular patterns, get
+examples, and create common pairings. Luckily, we did this earlier!
 
 ``` r
-parsed_df
+parsed <- parsed_df |>
+  mutate(sentence_cid = paste(doc_id, sentence_id, sep = "_"))
 ```
-
-    # A tibble: 673,797 × 14
-       doc_id  paragraph_id sentence_id sentence    token_id token lemma upos  xpos 
-       <chr>          <dbl>       <dbl> <chr>          <dbl> <chr> <chr> <chr> <chr>
-     1 trn_001            1           1 So you don…        1 So    so    ADV   RB   
-     2 trn_001            1           1 So you don…        2 you   you   PRON  PRP  
-     3 trn_001            1           1 So you don…        3 do    do    AUX   VBP  
-     4 trn_001            1           1 So you don…        4 n't   not   PART  RB   
-     5 trn_001            1           1 So you don…        5 need  need  VERB  VB   
-     6 trn_001            1           1 So you don…        6 to    to    PART  TO   
-     7 trn_001            1           1 So you don…        7 go    go    VERB  VB   
-     8 trn_001            1           1 So you don…        8 borr… borr… NOUN  NN   
-     9 trn_001            1           1 So you don…        9 equi… equi… NOUN  NN   
-    10 trn_001            1           1 So you don…       10 from  from  ADP   IN   
-    # ℹ 673,787 more rows
-    # ℹ 5 more variables: feats <chr>, head_token_id <dbl>, dep_rel <chr>,
-    #   deps <lgl>, misc <chr>
 
 Note that this is simply the spaCy tagging for every document. This is
 not the Biber tagging. In order to get Biber counts, we will have to
-find how the features were counted (often using a dict associated with
-Biber) and then search through `parsed_df`.
+find how the features were counted and then search through `parsed_df`.
 
-We will also need to reproduce word counts in order to normalize
-features to see meaningful total that line up with graphing `features`.
+We will also sometimes want to reproduce word counts in order to
+normalize features to see meaningful total that line up with graphing
+`features`.
 
-Rough word count:
+Rough word counts:
 
 ``` r
 word_counts <- parsed_df |>
@@ -1166,25 +1372,6 @@ modal_pred <- features |>
   #select doc_id and the relevant feature
   select(doc_id, f_54_modal_predictive) 
 
-modal_pred
-```
-
-    # A tibble: 120 × 2
-       doc_id  f_54_modal_predictive
-       <chr>                   <dbl>
-     1 trn_001                  8.22
-     2 trn_002                  6.01
-     3 trn_003                  7.63
-     4 trn_004                 10.8 
-     5 trn_005                  3.99
-     6 trn_006                  5.27
-     7 trn_007                  8.45
-     8 trn_008                 11.1 
-     9 trn_009                  6.34
-    10 trn_010                  8.48
-    # ℹ 110 more rows
-
-``` r
 modal_pred_graph <- modal_pred |>
   #marge our 3 groups
   mutate(doc_id = case_when(str_detect(doc_id, "trn") ~ "natural",
@@ -1197,42 +1384,21 @@ ggplot(modal_pred_graph, aes(x = doc_id, y = f_54_modal_predictive, fill = doc_i
   theme(legend.position = "none")
 ```
 
-![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-29-1.png)
+![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-42-1.png)
 
 Predictive Modals were one of the most highly weighted positive features
 within Dimension 2. From the graph above, we can see why. While natural
 discourse still has quite a spread, there is not very much overlap
-between groups. So, atural discourse uses predictive modals at a very
+between groups. So, natural discourse uses predictive modals at a very
 high rate compared with either other genre. Why is this the case?
 
-We can use our dictionary list to get a list of the lemmas and tags used
-to find and measure predictive modals.
+We can use our [dictionary list](biber_features.md) to get a list of the
+lemmas and tags used to find and measure predictive modals.
 
-\$f_54_modal_predictive \[1\] “will_md” “would_md” “shall_md” “’d_md”
-“’ll_md” “wo_md” “sha_md”
+    $f_54_modal_predictive
+    [1] "will_md"  "would_md" "shall_md" "'d_md"    "'ll_md"   "wo_md"    "sha_md" 
 
 We can also search parsed_df to find what tag md refers to.
-
-``` r
-parsed_df
-```
-
-    # A tibble: 673,797 × 14
-       doc_id  paragraph_id sentence_id sentence    token_id token lemma upos  xpos 
-       <chr>          <dbl>       <dbl> <chr>          <dbl> <chr> <chr> <chr> <chr>
-     1 trn_001            1           1 So you don…        1 So    so    ADV   RB   
-     2 trn_001            1           1 So you don…        2 you   you   PRON  PRP  
-     3 trn_001            1           1 So you don…        3 do    do    AUX   VBP  
-     4 trn_001            1           1 So you don…        4 n't   not   PART  RB   
-     5 trn_001            1           1 So you don…        5 need  need  VERB  VB   
-     6 trn_001            1           1 So you don…        6 to    to    PART  TO   
-     7 trn_001            1           1 So you don…        7 go    go    VERB  VB   
-     8 trn_001            1           1 So you don…        8 borr… borr… NOUN  NN   
-     9 trn_001            1           1 So you don…        9 equi… equi… NOUN  NN   
-    10 trn_001            1           1 So you don…       10 from  from  ADP   IN   
-    # ℹ 673,787 more rows
-    # ℹ 5 more variables: feats <chr>, head_token_id <dbl>, dep_rel <chr>,
-    #   deps <lgl>, misc <chr>
 
 ``` r
 #first off, what is md?
@@ -1264,37 +1430,38 @@ pred_modal <- parsed_df |>
   #count the lemma and name the column frequency
   count(lemma, name = "frequency") |>
   #put them in order of frequency and only take the most common 10
-  slice_max(order_by = frequency, n = 10) 
+  slice_max(order_by = frequency, n = 3) 
 
+pred_modal |>
+  ggplot(aes(x = lemma, y = frequency, fill = group)) +
+  geom_bar(stat = "identity", position = "dodge")
+```
+
+![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-44-1.png)
+
+``` r
 pred_modal
 ```
 
-    # A tibble: 17 × 3
+    # A tibble: 10 × 3
     # Groups:   group [3]
-       group   lemma  frequency
-       <chr>   <chr>      <int>
-     1 comedy  would        276
-     2 comedy  will         169
-     3 comedy  shall          3
-     4 comedy  two            3
-     5 comedy  twill          1
-     6 comedy  wo             1
-     7 comedy  wwould         1
-     8 drama   would        339
-     9 drama   will         333
-    10 drama   shall         10
-    11 drama   two            2
-    12 drama   twill          1
-    13 natural would       1271
-    14 natural will        1040
-    15 natural shall         17
-    16 natural 'll            9
-    17 natural wwould         1
+       group   lemma frequency
+       <chr>   <chr>     <int>
+     1 comedy  would       276
+     2 comedy  will        169
+     3 comedy  shall         3
+     4 comedy  two           3
+     5 drama   would       339
+     6 drama   will        333
+     7 drama   shall        10
+     8 natural would      1271
+     9 natural will       1040
+    10 natural shall        17
 
-Looking at the actual numbers, we see that ‘would’ and ‘will’ are the
-most important modals for determining these counts by far. To find out
-why this is the case, let’s take a closer look at an example from each
-of our groups.
+Looking at the actual words, we see that ‘would’ and ‘will’ are the most
+important modals for determining these counts by far. To find out why
+this is the case, let’s take a closer look at an example from each of
+our groups.
 
 ``` r
 modal_examps <- parsed_df |>
@@ -1363,7 +1530,7 @@ actually quite close in their rates, in fact this time the drama is
 slightly higher overall. Why is this the case?
 
 In the natural discourse, we see a lot of assertions through predictive
-modals.
+modals in persuasion.
 
 TRN KENDRA: Her mom **would** know. I’ll have Melanie call you.
 
@@ -1395,21 +1562,22 @@ centered around assertions. In the example, the speakers are doctors
 trying to decide how to proceed with a patient. Since The Pitt is a
 medical procedure for which each season covers a single day, it makes
 sense that it would have frequent examples of individuals making
-assertions.
-
-Young Sheldon did not have any of these densely clustered predictive
-modals.
+assertions. Young Sheldon did not have any of these densely clustered
+predictive modals.
 
 So, overall, we can say that as speakers try to express their points of
 view on events that occurred, they frequently use predictive modals as a
 tactic for convincing other interlocutors of their perspective. Why is
-this more frequent in natural discourse? I believe it is possible that
-since TV shows are generally less interactive than natural discourse,
-they make less use of features that are heavily utilized in interactive
-settings. When people talk in real life, it often centers on these kinds
-of arguments, soft back and forths in which people try to convince each
-other of things. In TV shows, while this strategy is certainly
-showcased, it is sparser than in natural discourse (in most cases).
+this more frequent in natural discourse? It is possible that since TV
+shows are generally less interactive than natural discourse, they make
+less use of features that are heavily utilized in interactive settings.
+When people talk in real life, it often centers on these kinds of
+arguments, soft back and forth conversations in which people try to
+convince each other of things. In TV shows, while this strategy is
+certainly showcased, it is sparser than in natural discourse (in most
+cases). While it would require a deeper analysis, it is possible that
+drama and comedy disprefer predictive modals because they are less
+‘dramatic’ or ‘interesting’.
 
 #### clausal coordination
 
@@ -1419,25 +1587,6 @@ Again, we will start with a visualization of clausal coordination.
 clausal_coord <- features |> 
   select(doc_id, f_65_clausal_coordination) 
 
-clausal_coord
-```
-
-    # A tibble: 120 × 2
-       doc_id  f_65_clausal_coordination
-       <chr>                       <dbl>
-     1 trn_001                      30.5
-     2 trn_002                      19.4
-     3 trn_003                      15.5
-     4 trn_004                      25.4
-     5 trn_005                      23.3
-     6 trn_006                      33.5
-     7 trn_007                      33.2
-     8 trn_008                      26.4
-     9 trn_009                      13.0
-    10 trn_010                      28.3
-    # ℹ 110 more rows
-
-``` r
 clausal_coord_graph <- clausal_coord |>
   mutate(doc_id = case_when(str_detect(doc_id, "trn") ~ "natural",
                             str_detect(doc_id, "comedy") ~ "comedy",
@@ -1450,7 +1599,7 @@ ggplot(clausal_coord_graph, aes(x = doc_id, y = f_65_clausal_coordination, fill 
   theme(legend.position = "none")
 ```
 
-![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-33-1.png)
+![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-46-1.png)
 
 Here we see a distribution very similar to predictive modals. We can use
 similar tactics above to find only coordinating clauses. Though this
@@ -1532,46 +1681,22 @@ claus_count
 #similar to above, we find 3 specific examples
 clausal_white_sunny_31 <- clausal_coord |>
   filter(doc_id == "trn_031" | doc_id == "the_white_lotus_drama" | doc_id == "its_always_sunny_in_philadelphia_comedy")
-
-#raw count
-clausal_coord |>
-  group_by(group) |>
-  count()
 ```
 
-    # A tibble: 3 × 2
-    # Groups:   group [3]
-      group       n
-      <chr>   <int>
-    1 comedy   1260
-    2 drama    1736
-    3 natural  5934
-
-Based on these numbers, natural discourse clearly uses clausal
-coordination to a greater extent on average. Let’s look at some specific
-examples and consider why.
+Based on both the raw and regularized numbers, natural discourse clearly
+uses clausal coordination to a greater extent on average. Let’s look at
+some specific examples and consider why.
 
 ``` r
 clausal_white_sunny_31 |>
   group_by(doc_id) |>
-  count(lemma)
+  count(lemma) |>
+  #graph comparing lemma counts by doc_id
+  ggplot(aes(x = lemma, y = n, fill = doc_id)) +
+  geom_bar(stat = "identity", position = "dodge")
 ```
 
-    # A tibble: 11 × 3
-    # Groups:   doc_id [3]
-       doc_id                                  lemma      n
-       <chr>                                   <chr>  <int>
-     1 its_always_sunny_in_philadelphia_comedy and       31
-     2 its_always_sunny_in_philadelphia_comedy but        9
-     3 its_always_sunny_in_philadelphia_comedy or         1
-     4 the_white_lotus_drama                   and       45
-     5 the_white_lotus_drama                   but       14
-     6 the_white_lotus_drama                   or         5
-     7 trn_031                                 &          1
-     8 trn_031                                 and       68
-     9 trn_031                                 but       42
-    10 trn_031                                 either     1
-    11 trn_031                                 or         7
+![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-48-1.png)
 
 Looks like these shows follow the overall trend very closely with comedy
 having the fewest clausal coordinators.
@@ -1583,7 +1708,7 @@ BETH: Why does she think she had a kidney infection.
 
 ROSEMARY: Well she’s got .. a pain, at .. at her waist, in the back, on
 one side only, **and** she’s not, going to the bathroom as often as she
-should, even though she’s drinking gallons of water,
+should, even though she’s drinking gallons of water
 
 We can immediately see that natural discourse frequently uses clausal
 coordinators simply to expand on thoughts and more thoroughly describe a
@@ -1627,9 +1752,10 @@ pastries.”
 Both clausal coordinators and predictive modals are examples of how TV
 shows utilize a sampling method to make dialogue *feel* interactive
 without feeling too repetitive. They can also use these features in
-particular situations to evoke specific emotions, a key feature of TV
-discourse (Kozloff). These features are quite similar in distribution
-between the drama and comedy genres.
+particular situations, such as first person narratives, to evoke
+specific emotions, a key feature of TV discourse (Kozloff). These
+features are quite similar in distribution between the drama and comedy
+genres.
 
 ### Character Focus
 
@@ -1639,25 +1765,6 @@ between the drama and comedy genres.
 wh <- features |> 
   select(doc_id, f_13_wh_question) 
 
-wh
-```
-
-    # A tibble: 120 × 2
-       doc_id  f_13_wh_question
-       <chr>              <dbl>
-     1 trn_001            0.934
-     2 trn_002            2.91 
-     3 trn_003            3.01 
-     4 trn_004            1.90 
-     5 trn_005            5.98 
-     6 trn_006            2.55 
-     7 trn_007            1.88 
-     8 trn_008            2.18 
-     9 trn_009            2.61 
-    10 trn_010            0.257
-    # ℹ 110 more rows
-
-``` r
 wh_graph <- wh |>
   mutate(doc_id = case_when(str_detect(doc_id, "trn") ~ "natural",
                             str_detect(doc_id, "comedy") ~ "comedy",
@@ -1670,7 +1777,7 @@ ggplot(wh_graph, aes(x = doc_id, y = f_13_wh_question, fill = doc_id)) +
   theme(legend.position = "none")
 ```
 
-![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-36-1.png)
+![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-49-1.png)
 
 WH Questions are most common in the comedy genre followed by drama, and
 finally natural discourse. The frequency of WH Questions in TV shows has
@@ -1721,19 +1828,7 @@ wh_count
 #similar to above, we find 3 specific examples
 wh_trn_057 <- wh_questions |>
   filter(doc_id == "trn_057" | doc_id == "beauty_in_black_drama" | doc_id == "curb_your_enthusiasm_comedy")
-
-wh_questions |>
-  group_by(group) |>
-  count()
 ```
-
-    # A tibble: 3 × 2
-    # Groups:   group [3]
-      group       n
-      <chr>   <int>
-    1 comedy    481
-    2 drama     587
-    3 natural   590
 
 In this case, our raw counts differ from the normalized trend. By
 looking at the numbers normalized per thousand, we see the trend from
@@ -1743,44 +1838,13 @@ the graph above. Let’s take a look at our specific examples.
 wh_trn_057 |>
   filter(doc_id == "trn_057" | doc_id == "beauty_in_black_drama" | doc_id == "curb_your_enthusiasm_comedy") |>
   group_by(doc_id) |>
-  count(lemma)
+  count(lemma) |>
+  #comparing lemma counts by doc_id
+  ggplot(aes(x = lemma, y = n, fill = doc_id)) +
+  geom_bar(stat = "identity", position = "dodge")
 ```
 
-    # A tibble: 9 × 3
-    # Groups:   doc_id [3]
-      doc_id                      lemma     n
-      <chr>                       <chr> <int>
-    1 beauty_in_black_drama       how       6
-    2 beauty_in_black_drama       what     18
-    3 beauty_in_black_drama       why       8
-    4 curb_your_enthusiasm_comedy how       3
-    5 curb_your_enthusiasm_comedy what     31
-    6 curb_your_enthusiasm_comedy who       1
-    7 curb_your_enthusiasm_comedy why       5
-    8 trn_057                     what      3
-    9 trn_057                     who       1
-
-``` r
-wh_trn_057
-```
-
-    # A tibble: 76 × 15
-    # Groups:   doc_id [3]
-       doc_id     paragraph_id sentence_id sentence token_id token lemma upos  xpos 
-       <chr>             <dbl>       <dbl> <chr>       <dbl> <chr> <chr> <chr> <chr>
-     1 trn_057               1         273 Hoo, th…       13 what  what  PRON  WP   
-     2 trn_057               1         277 What ar…        1 What  what  PRON  WP   
-     3 trn_057               1         311 But I l…       17 who   who   PRON  WP   
-     4 trn_057               1         442 So you'…       18 what  what  PRON  WP   
-     5 beauty_in…            1          11 What do…        1 What  what  PRON  WP   
-     6 beauty_in…            1          45 Why are…        1 Why   why   ADV   WRB  
-     7 beauty_in…            1         147 What ar…        1 What  what  PRON  WP   
-     8 beauty_in…            1         214 why did…        1 why   why   ADV   WRB  
-     9 beauty_in…            1         218 What’s …        1 What  what  PRON  WP   
-    10 beauty_in…            1         275 Why are…        1 Why   why   ADV   WRB  
-    # ℹ 66 more rows
-    # ℹ 6 more variables: feats <chr>, head_token_id <dbl>, dep_rel <chr>,
-    #   deps <lgl>, misc <chr>, group <chr>
+![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-51-1.png)
 
 These results are quite shocking! Admittedly, these are TV shows with
 *particularly* high counts, but the trend holds true for many of the TV
@@ -1789,8 +1853,6 @@ shows. Why is this the case?
 In the natural discourse below, Nick is a judo instructor. He is trying
 to teach his students a new throw. His question at the end is
 rhetorical, and likely meant to encourage the student to try the throw.
-In natural discourse, these kinds of rhetorical questions are not as
-common as simple fact seeking questions (`source`).
 
 Natural: NICK: Now I’m gonna be a sucker, and watch your feet. This- Now
 you’re just walking in on me man, you have- you have no outer winding
@@ -1800,7 +1862,7 @@ you waiting for.
 In the discourse below, Horace and Kimmie are having an argument about
 the status of their relationship. Almost immediately after Kimmie storms
 off, Angel asks her what she was doing in Horace’s room. This is a prime
-example of how TV can use wh-questions for “expression of
+example of how TV can use WH-questions for “expression of
 emotion/opinion” (Kimmie’s line shows that she is confused and upset by
 Horace’s aloofness) and to progress the narrative in an exciting way
 (Angel’s immediate interest in what Kimmie was doing) (Bednarek, 2014a).
@@ -1816,8 +1878,8 @@ KIMMIE: Mind your business.
 
 Based on the overall counts, this also seems to be slightly more common
 in comedies than either other group. This matches Quaglio’s finding that
-Friends featured a lot of language used to express emotions, which
-wh-questions are certainly very capable of doing (`Quaglio`).
+Friends featured highly emotional language, which wh-questions are
+certainly very capable of doing (Quaglio).
 
 #### First Person Pronouns
 
@@ -1825,25 +1887,6 @@ wh-questions are certainly very capable of doing (`Quaglio`).
 first_pron <- features |> 
   select(doc_id, f_06_first_person_pronouns) 
 
-first_pron
-```
-
-    # A tibble: 120 × 2
-       doc_id  f_06_first_person_pronouns
-       <chr>                        <dbl>
-     1 trn_001                       48.0
-     2 trn_002                       56.0
-     3 trn_003                       48.4
-     4 trn_004                       57.3
-     5 trn_005                       75.4
-     6 trn_006                       48.0
-     7 trn_007                       64.8
-     8 trn_008                       48.2
-     9 trn_009                       47.0
-    10 trn_010                       91.4
-    # ℹ 110 more rows
-
-``` r
 first_pron_graph <- first_pron |>
   mutate(doc_id = case_when(str_detect(doc_id, "trn") ~ "natural",
                             str_detect(doc_id, "comedy") ~ "comedy",
@@ -1856,28 +1899,7 @@ ggplot(first_pron_graph, aes(x = doc_id, y = f_06_first_person_pronouns, fill = 
   theme(legend.position = "none")
 ```
 
-![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-39-1.png)
-
-``` r
-parsed_df
-```
-
-    # A tibble: 673,797 × 14
-       doc_id  paragraph_id sentence_id sentence    token_id token lemma upos  xpos 
-       <chr>          <dbl>       <dbl> <chr>          <dbl> <chr> <chr> <chr> <chr>
-     1 trn_001            1           1 So you don…        1 So    so    ADV   RB   
-     2 trn_001            1           1 So you don…        2 you   you   PRON  PRP  
-     3 trn_001            1           1 So you don…        3 do    do    AUX   VBP  
-     4 trn_001            1           1 So you don…        4 n't   not   PART  RB   
-     5 trn_001            1           1 So you don…        5 need  need  VERB  VB   
-     6 trn_001            1           1 So you don…        6 to    to    PART  TO   
-     7 trn_001            1           1 So you don…        7 go    go    VERB  VB   
-     8 trn_001            1           1 So you don…        8 borr… borr… NOUN  NN   
-     9 trn_001            1           1 So you don…        9 equi… equi… NOUN  NN   
-    10 trn_001            1           1 So you don…       10 from  from  ADP   IN   
-    # ℹ 673,787 more rows
-    # ℹ 5 more variables: feats <chr>, head_token_id <dbl>, dep_rel <chr>,
-    #   deps <lgl>, misc <chr>
+![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-52-1.png)
 
 First person pronouns are quite a bit more common in comedy and drama
 than in natural discourse.
@@ -1899,31 +1921,12 @@ first_pers <- parsed_df |>
   #selects the main columns we want
   select(c(doc_id, sentence_id, sentence, token, lemma, upos, feats))
 
-first_pers
-```
-
-    # A tibble: 33,964 × 7
-       doc_id  sentence_id sentence                          token lemma upos  feats
-       <chr>         <dbl> <chr>                             <chr> <chr> <chr> <chr>
-     1 trn_001           3 Well, we're gonna have to find s… we    we    PRON  Case…
-     2 trn_001           4 So, I'm gonna                     I     I     PRON  Case…
-     3 trn_001           5 We're not gonna do the feet toda… We    we    PRON  Case…
-     4 trn_001           5 We're not gonna do the feet toda… I     I     PRON  Case…
-     5 trn_001           6 I mean you get so tired.          I     I     PRON  Case…
-     6 trn_001           7 n- you just, it takes well, it t… me    I     PRON  Case…
-     7 trn_001           7 n- you just, it takes well, it t… I     I     PRON  Case…
-     8 trn_001           7 n- you just, it takes well, it t… I     I     PRON  Case…
-     9 trn_001           9 I mean, Oh I mean I trim horses,… I     I     PRON  Case…
-    10 trn_001           9 I mean, Oh I mean I trim horses,… I     I     PRON  Case…
-    # ℹ 33,954 more rows
-
-``` r
 #normalized count
 first_count <- parsed_df |>
   mutate(group = case_when(str_detect(doc_id, "comedy") ~ "comedy",
                            str_detect(doc_id, "drama") ~ "drama",
                            str_detect(doc_id, "trn") ~ "natural")) |>
-  filter(str_detect(xpos, "prp"),
+  filter(str_detect(xpos, "PRP"),
          str_detect(lemma, "\\b(I|i|Me|me|Us|us|My|my|We|we|Our|our|Myself|myself|Ourselves|ourselves)\\b")) |>
   group_by(group) |>
     summarise(first_count = n(), .groups = "drop")
@@ -1932,75 +1935,44 @@ first_count <- first_count |>
   left_join(word_counts, by = "group") |>
   mutate(normalized = (first_count / total_words) * 1000)
 
-first_count
-```
-
-    # A tibble: 0 × 4
-    # ℹ 4 variables: group <chr>, first_count <int>, total_words <int>,
-    #   normalized <dbl>
-
-``` r
 first_019_last_adults <- first_pers |>
   #filter out only the 3 examples we want
   filter(doc_id == "the_last_of_us_drama" | doc_id == "trn_019" | doc_id == "adults_comedy") 
 
-#raw count by word
-first_019_last_adults |>
-  group_by(doc_id) |>
-  count(lemma)
+#count by doc
+first_count 
 ```
 
-    # A tibble: 16 × 3
-    # Groups:   doc_id [3]
-       doc_id               lemma         n
-       <chr>                <chr>     <int>
-     1 adults_comedy        I           193
-     2 adults_comedy        i             1
-     3 adults_comedy        my           21
-     4 adults_comedy        myself        2
-     5 adults_comedy        us            2
-     6 adults_comedy        we           24
-     7 the_last_of_us_drama I           181
-     8 the_last_of_us_drama my           18
-     9 the_last_of_us_drama myself        1
-    10 the_last_of_us_drama ourselves     2
-    11 the_last_of_us_drama us            2
-    12 the_last_of_us_drama we           55
-    13 trn_019              I           179
-    14 trn_019              i             2
-    15 trn_019              my           20
-    16 trn_019              we           31
+    # A tibble: 3 × 4
+      group   first_count total_words normalized
+      <chr>         <int>       <int>      <dbl>
+    1 comedy         8316      147922       56.2
+    2 drama         11104      198271       56.0
+    3 natural       14544      327604       44.4
 
 ``` r
-first_019_last_adults
+#count of lemma in samples
+first_019_last_adults |>
+  group_by(doc_id) |>
+  count(lemma) |>
+  #comparing lemma count by doc_id
+  ggplot(aes(x = lemma, y = n, fill = doc_id)) +
+  geom_bar(stat = "identity", position = "dodge")
 ```
 
-    # A tibble: 734 × 7
-       doc_id  sentence_id sentence                          token lemma upos  feats
-       <chr>         <dbl> <chr>                             <chr> <chr> <chr> <chr>
-     1 trn_019           1 Well, with all- Not before I gra… I     I     PRON  Case…
-     2 trn_019           3 or two weeks from now, or whenev… I     I     PRON  Case…
-     3 trn_019           4 Mom? do I really have to go thro… I     I     PRON  Case…
-     4 trn_019           4 Mom? do I really have to go thro… I     I     PRON  Case…
-     5 trn_019           4 Mom? do I really have to go thro… my    my    PRON  Numb…
-     6 trn_019           7 Okay, because out of the eight t… I     I     PRON  Case…
-     7 trn_019           7 Okay, because out of the eight t… I     I     PRON  Case…
-     8 trn_019           7 Okay, because out of the eight t… I     I     PRON  Case…
-     9 trn_019           8 They weren't really important, b… I     I     PRON  Case…
-    10 trn_019           9 and so now I'm paranoid that I'm… I     I     PRON  Case…
-    # ℹ 724 more rows
+![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-53-1.png)
 
 Ok, we can see from these results that the most common pronoun is ‘I’ by
-far. Next, ‘we’ for all of the groups with ‘my’ being a sometimes close
-second. All other pronouns look surprisingly rare. Starting with drama
-and comedy, an explanation for the greater number of first person
-pronouns can be found when considering the main topic of TV shows: the
-characters. TV shows are largely about the characters they depict
-(`source?`). First person pronouns are a primary way for characters to
-make observations, statements, and emotional expressions within the
-dialogue. ‘We’ is so prominent in this episode of The Last of Us, for
-instance, because it is largely about a couple discussing their lives
-and their relationship during an apocalypse.
+far. Next is ‘we’ with ‘my’ being a sometimes close second. All other
+pronouns look surprisingly rare. Starting with drama and comedy, an
+explanation for the greater number of first person pronouns can be found
+when considering the main topic of TV shows: the characters. TV shows
+are largely about the characters they depict. First person pronouns are
+a primary way for characters to make observations, statements, and
+emotional expressions within the dialogue. ‘We’ is so prominent in this
+episode of The Last of Us, for instance, because it is largely about a
+couple discussing their lives and their relationship during an
+apocalypse.
 
 This scene depicts the characters trying to grapple with what their
 lives are going to be like. Bill asks a rhetorical question in 883 as he
@@ -2031,7 +2003,7 @@ Adults: ANTON: No, you let him pee through your legs?
 
 ISSA: All the time.
 
-ANTON: We call it “log fluming” ’cause she’s usually dropping one…
+ANTON: **We** call it “log fluming” ’cause she’s usually dropping one…
 
 PAUL: Anton, just go downstairs!
 
@@ -2041,9 +2013,9 @@ characters. Here, Anton’s use of ‘we’ is suggesting both that Issa and
 Anton are quite close (to be willing to log flume) and creates a
 humorous encounter for the audience.
 
-To be clear, the natural discourse still features lots of personal
-pronouns. However, they appear to be more intermittent and to be used in
-more practical ways like discussing plans for the group.
+To be clear, natural discourse still uses lots of personal pronouns.
+However, they appear to be more intermittent and to be used in more
+practical ways like discussing plans for the group, such as below.
 
 Natural: SPEAKER 1: Are we going to that?
 
@@ -2053,7 +2025,8 @@ While natural discourse is clearly not lacking in personal pronouns, TV
 show dialogues have reason to lean more heavily into their use. More
 space in TV show dialogue is given to explaining positions and emotions
 very explicitly because it is easier for the audience to engage in
-(`source`).
+(Bednarek, Kozloff). It is also worth noting that first person pronouns
+inversely co-occur with narratives as we will see later.
 
 #### Infinitives
 
@@ -2061,25 +2034,6 @@ very explicitly because it is easier for the audience to engage in
 inf <- features |> 
   select(doc_id, f_24_infinitives) 
 
-inf
-```
-
-    # A tibble: 120 × 2
-       doc_id  f_24_infinitives
-       <chr>              <dbl>
-     1 trn_001            12.5 
-     2 trn_002             5.62
-     3 trn_003            10.0 
-     4 trn_004            15.0 
-     5 trn_005             9.97
-     6 trn_006            14.8 
-     7 trn_007            16.3 
-     8 trn_008            11.5 
-     9 trn_009             8.20
-    10 trn_010            20.5 
-    # ℹ 110 more rows
-
-``` r
 inf_graph <- inf |>
   mutate(doc_id = case_when(str_detect(doc_id, "trn") ~ "natural",
                             str_detect(doc_id, "comedy") ~ "comedy",
@@ -2092,11 +2046,11 @@ ggplot(inf_graph, aes(x = doc_id, y = f_24_infinitives, fill = doc_id)) +
   theme(legend.position = "none")
 ```
 
-![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-43-1.png)
+![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-54-1.png)
 
-From the boxplot above, we can see that comedy has a very wide spread in
-this case. Drama has the highest, followed by comedy, and then followed
-by natural discourse. Let’s explore why this is the case.
+From the box plot above, we can see that comedy has a very wide spread
+in this case. Drama has the highest, followed by comedy, and then
+followed by natural discourse. Let’s explore why this is the case.
 
 ``` r
 #finding all infinitives
@@ -2121,6 +2075,7 @@ first_count <- first_count |>
   left_join(word_counts, by = "group") |>
   mutate(normalized = (first_count / total_words) * 1000)
 
+#raw count chart
 first_count
 ```
 
@@ -2132,28 +2087,21 @@ first_count
     3 natural        4219      327604       12.9
 
 ``` r
-infin |>
-  group_by(group) |>
-  count()
-```
+#let's try extracting the "to word" expressions. We'll only look at the very common ones, the ones that occurred more than ten times in a document
 
-    # A tibble: 3 × 2
-    # Groups:   group [3]
-      group       n
-      <chr>   <int>
-    1 comedy   2212
-    2 drama    3139
-    3 natural  4219
-
-``` r
-#let's try extracting the "to word" expressions. We'll only look at the very common ones, the ones that occured more than ten times in a document
+#graph of most common words following inf
 most_common_following <- infin |>
+  #extract words after inf
   mutate(full_inf = str_extract(sentence, "to \\w+ ")) |>
+  #group by groups
   group_by(group) |>
+  #count em
   count(full_inf) |>
+  #only keep the values larger than 10
   filter(n > 10) |>
   arrange(desc(n), .by_group = TRUE)
 
+#most common chart
 most_common_following
 ```
 
@@ -2174,6 +2122,17 @@ most_common_following
     # ℹ 87 more rows
 
 ``` r
+#graph limiting most common to counts higher than 80 and ignoring NA
+most_common_following |>
+  filter(n > 80) |>
+  filter(!is.na(full_inf)) |>
+  ggplot(aes(x = full_inf, y = n, fill = group)) +
+  geom_bar(stat = "identity", position = "dodge")
+```
+
+![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-55-1.png)
+
+``` r
 most_common_preceding <- infin |>
   mutate(full_inf = str_extract(sentence, "\\w+ to")) |>
   group_by(group) |>
@@ -2181,6 +2140,7 @@ most_common_preceding <- infin |>
   filter(n > 10) |>
   arrange(desc(n), .by_group = TRUE)
 
+#most common preceding chart
 most_common_preceding
 ```
 
@@ -2201,84 +2161,61 @@ most_common_preceding
     # ℹ 112 more rows
 
 ``` r
+most_common_preceding |>
+  filter(n > 80) |>
+  filter(!is.na(full_inf)) |>
+  ggplot(aes(x = full_inf, y = n, fill = group)) +
+  geom_bar(stat = "identity", position = "dodge")
+```
+
+![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-55-2.png)
+
+``` r
 #specific examples
 inf_005_ted_percy <- infin |>
   #filter out only the 3 examples we want
   filter(doc_id == "percy_jackson_and_the_olympians_drama" | doc_id == "trn_005" | doc_id == "ted_comedy") 
 ```
 
-This is another instance where the normalized counts are important to
-see the reality of the trend. Looking at these, we see the same trend as
-the graph above. I do not see any particularly interesting patterns in
-the word following the infinitive. However, when looking at the most
-common word before the infinitive, an interesting pattern emerges for
-verbs of desire before an infinitive. The total for ‘want to’ and ‘need
-to’ reflect the differences to some extent. Admittedly, this definitely
-doesn’t explain the difference and it puts drama higher than comedy
-without any other explanation, but it does suggest that at least part of
-the reason infinitives are more common in TV show dialogue is because
-infinitives are frequently used to express desires, wants, and
-perspectives in general.
+Above we have the counts, followed by the most common word after an
+infinitive, followed by the most common word before an infinitive. Note
+that these do note account for forms like ‘gotta’ or ‘wanna’. Also, have
+to would definitely be worth exploring in the future as it seems quite a
+bit less common in TV show discourse.
+
+Looking at the normalized column for the first table, we see the same
+trend as the graph above. When looking at the most common word before
+the infinitive, an interesting pattern emerges for verbs of desire
+before an infinitive. The total for ‘want to’ and ‘need to’ reflect the
+differences to some extent. Admittedly, this definitely doesn’t explain
+the difference and it puts drama higher than comedy without any other
+explanation, but it does suggest that at least part of the reason
+infinitives are more common in TV show dialogue is because infinitives
+are frequently used to express desires, wants, and perspectives in
+general.
 
 desire counts: 220 for comedy, 344 for drama, 194 for natural.
 
 ``` r
-inf_005_ted_percy
-```
-
-    # A tibble: 243 × 8
-       doc_id  sentence_id sentence                    token lemma upos  feats group
-       <chr>         <dbl> <chr>                       <chr> <chr> <chr> <chr> <chr>
-     1 trn_005           1 But, but to try and and ta… to    to    PART  <NA>  natu…
-     2 trn_005           8 Why, I used to have this, … to    to    PART  <NA>  natu…
-     3 trn_005           9 One was a name that was ea… to    to    PART  <NA>  natu…
-     4 trn_005          23 So what did that have to d… to    to    PART  <NA>  natu…
-     5 trn_005          29 What does that have to do … to    to    PART  <NA>  natu…
-     6 trn_005          34 No I I don't want to hear … to    to    PART  <NA>  natu…
-     7 trn_005          39 I'm gonna be closed-minded… na    to    PART  Abbr… natu…
-     8 trn_005          68 You know, when you're read… to    to    PART  <NA>  natu…
-     9 trn_005          73 I haven't read the book so… to    to    PART  <NA>  natu…
-    10 trn_005          77 Well it might all be bulls… ta    to    PART  Abbr… natu…
-    # ℹ 233 more rows
-
-``` r
 inf_005_ted_percy |>
-  filter(str_detect(sentence, "((W|w)ant to)|((N|n)eed to)")) 
+  filter(str_detect(sentence, "((W|w)ant to)|((N|n)eed to)")) |>
+  group_by(doc_id) |>
+  count()
 ```
 
-    # A tibble: 20 × 8
-       doc_id                     sentence_id sentence token lemma upos  feats group
-       <chr>                            <dbl> <chr>    <chr> <chr> <chr> <chr> <chr>
-     1 trn_005                             34 No I I … to    to    PART  <NA>  natu…
-     2 trn_005                            132 So i- w… to    to    PART  <NA>  natu…
-     3 percy_jackson_and_the_oly…          37 This th… to    to    PART  <NA>  drama
-     4 percy_jackson_and_the_oly…         211 Guys, y… to    to    PART  <NA>  drama
-     5 percy_jackson_and_the_oly…         255 We have… to    to    PART  <NA>  drama
-     6 percy_jackson_and_the_oly…         256 You don… to    to    PART  <NA>  drama
-     7 percy_jackson_and_the_oly…         496 But may… to    to    PART  <NA>  drama
-     8 ted_comedy                          24 I want … to    to    PART  <NA>  come…
-     9 ted_comedy                          28 We want… to    to    PART  <NA>  come…
-    10 ted_comedy                          94 Teddy, … to    to    PART  <NA>  come…
-    11 ted_comedy                          98 Well, I… to    to    PART  <NA>  come…
-    12 ted_comedy                         129 I just … to    to    PART  <NA>  come…
-    13 ted_comedy                         184 No, we … to    to    PART  <NA>  come…
-    14 ted_comedy                         336 You kno… to    to    PART  <NA>  come…
-    15 ted_comedy                         402 Yeah, I… to    to    PART  <NA>  come…
-    16 ted_comedy                         474 I mean,… to    to    PART  <NA>  come…
-    17 ted_comedy                         689 I don’t… to    to    PART  <NA>  come…
-    18 ted_comedy                         795 I don’t… to    to    PART  <NA>  come…
-    19 ted_comedy                         795 I don’t… to    to    PART  <NA>  come…
-    20 ted_comedy                         796 Yeah, I… to    to    PART  <NA>  come…
+    # A tibble: 3 × 2
+    # Groups:   doc_id [3]
+      doc_id                                    n
+      <chr>                                 <int>
+    1 percy_jackson_and_the_olympians_drama     5
+    2 ted_comedy                               13
+    3 trn_005                                   2
 
-Infinitives are being used here in many ways, but in Percy’s final line
-on 1024, we see an expression of desire. Percy is expressing that he
-wants a say in what is going on in the group. This kind of direct
-expression of desire is common in drama as it is yet another tool for
-expressing character desires. In Ted, we see an even clearer example of
-the characters expressing their desires. This clear statement is a
-reminder to the viewers of what is happening narratively, a way to
-better understand the characters internal emotional state, and helps
-create humor.
+Infinitives are being used in the drama below in many ways, but in
+Percy’s final line on 1024, we see an expression of desire. Percy is
+expressing that he wants a say in what is going on in the group. This
+kind of direct expression of desire is common in drama as it is yet
+another tool for expressing character desires.
 
 Percy Jackson: PERCY: I don’t think you should just get **to** decide we
 don’t vote.
@@ -2287,6 +2224,11 @@ ANABETH: I’m sorry **to** hear that.
 
 PERCY: Okay. I wan**na** vote on whether you get **to** decide we don’t
 vote.
+
+In Ted, we see an even clearer example of the characters expressing
+their desires. This clear statement is a reminder to the viewers of what
+is happening in the narrative, a way to better understand the characters
+internal emotional state, and helps create humor.
 
 Ted: Oh, hey, can we stop by the video store? I want **to** rent a
 movie.
@@ -2312,35 +2254,36 @@ SPEAKER 2: No.
 TRN 005 is an interesting transcript as the speakers are very close and
 are having a fairly complex conversation about morality and life. From
 this excerpt, we see speaker 2 voice their desire to not hear anything
-from speaker 2’s book. This kind fo expression of desire does happen,
-but it seems far less common in the natural transcripts. This would make
-sense since dramas and comedies frequently revolve around
+from speaker 2’s book. This kind of expression of desire does happen,
+but it is less common in the selected transcript. These selections could
+explain the overall pattern, but it is difficult to say without a more
+thorough explanation.
 
 #### Summary
 
-WH questions, first person pronouns, and infinitives are all linguistic
+WH-questions, first person pronouns, and infinitives are all linguistic
 markers that seem to co-occur more often in a text in order to focus
-more on characters and their emotional states. Since drama and comedy
-genres revolve around the characters and their stories, all three
-features are on average more likely to occur in these groups.
+more on characters and their emotional states. This difference can be
+explained by the fact that drama and comedy genres revolve around the
+characters and their stories.
 
 As for a difference between genres, we see that characters expressing
-their emotions/opinions appears to be generally more common in the
-comedy genre. Quaglio explores this in a chapter and demonstrates that
-Friends contains more emotional language than natural discourse. This
-finding does not hold for infinitives, which may be a reason to explore
+their emotions/opinions appear to be generally more common in the comedy
+genre. Quaglio explores this in a chapter on emotional language and
+demonstrates that Friends contains more emotional language than natural
+discourse. This finding does not hold for infinitives, where comedies
+have a very wide range of counts. This may indicate the need to explore
 more functions infinitives might be serving in the different groups.
 Drama otherwise seems to vary more often, suggesting that the emphasis
 on emotional expression probably depends on what exactly the drama is
-about. Almost all TV shows in the comedy genre have a heavy focus on the
-interpersonal relationships between the characters. For drama, this may
-vary more often.
+about. Comedies often have a heavy focus on the discourse immediacy
+(Qualgio, p. 132) which could also explain some of these differences.
 
-### Narrativity
+### Narratives
 
-For the last category of narrativity, we will explore both past tense
-and third person pronouns in conjunction. We want to find text examples
-of narratives to explore how they are used relative to each other.
+For the last category of narratives, we will explore both past tense and
+third person pronouns in conjunction. We want to find text examples of
+narratives to explore how they are used relative to each other.
 
 #### Past Tense and Third Person Pronouns
 
@@ -2360,7 +2303,7 @@ ggplot(past_tense_graph, aes(x = doc_id, y = f_01_past_tense, fill = doc_id)) +
   theme(legend.position = "none")
 ```
 
-![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-46-1.png)
+![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-57-1.png)
 
 ``` r
 third_pers <- features |> 
@@ -2378,25 +2321,33 @@ ggplot(third_pers_graph, aes(x = doc_id, y = f_08_third_person_pronouns, fill = 
   theme(legend.position = "none")
 ```
 
-![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-46-2.png)
+![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-57-2.png)
 
 Seeing these two graphs side by side, it seems very clear that there is
 a pattern here with narratives being more common in natural discourse.
 Intuitively, this might seem opposite of what is expected. After all, if
-TV shows are about story telling, shouldn’t there be a lot fo
-narratives? Let’s take a closer look. \$f_01_past_tense \[1\] “\*\_vbd”
+TV shows are about story telling, shouldn’t there be a lot of
+narratives? Let’s take a closer look.
 
-\$f_08_third_person_pronouns \[1\] “she_prp*” ”he_prp*” “they_prp*”
-”her_prp*” “him_prp*”\
-\[6\] ”them_prp*” “his_prp*” ”their_prp*” “himself_prp*” ”herself_prp*”\
-\[11\] “themselves_prp\*”
+Dictionary words and tags:
 
-str_detect() str_detect(lemma,
-“(she\|he\|they\|her\|him\|them\|his\|their\|himself\|herself\|themselves)”)
+    $f_01_past_tense
+    [1] "*_vbd"
 
-filter(str_detect(xpos, “^W”) == T, upos != “DET” & lead(dep_rel ==
-“aux”), (lag(upos == “PUNCT”, default = T) \| lag(upos == “PUNCT”, 2,
-default = T))) \|\>
+    $f_08_third_person_pronouns
+    [1] "she_prp*"        "he_prp*"         "they_prp*"       "her_prp*"        "him_prp*"       
+     [6] "them_prp*"       "his_prp*"        "their_prp*"      "himself_prp*"    "herself_prp*"   
+    [11] "themselves_prp*"
+
+Code implementation:
+
+    str_detect()
+    str_detect(lemma, "(she|he|they|her|him|them|his|their|himself|herself|themselves)")
+
+     filter(str_detect(xpos, "^W") == T,
+           upos != "DET" & lead(dep_rel == "aux"),
+          (lag(upos == "PUNCT", default = T) |
+              lag(upos == "PUNCT", 2, default = T))) |>
 
 ``` r
 #finding all past tense verbs that are either preceded or followed by a third person pronoun
@@ -2411,25 +2362,6 @@ past_third_pers <- parsed_df |>
          ) |>
   select(c(doc_id, sentence_id, sentence, token, lemma, upos, feats, group))
 
-past_third_pers
-```
-
-    # A tibble: 4,689 × 8
-       doc_id  sentence_id sentence                    token lemma upos  feats group
-       <chr>         <dbl> <chr>                       <chr> <chr> <chr> <chr> <chr>
-     1 trn_001          13 Did they train you- yeah.   Did   do    AUX   Mood… natu…
-     2 trn_001          14 Did they train you that ye… Did   do    AUX   Mood… natu…
-     3 trn_001          34 You know, all the way down… went  go    VERB  Mood… natu…
-     4 trn_001          69 And the m- the reason they… were  be    AUX   Mood… natu…
-     5 trn_001          77 but, Well, w- um, when we … put   put   VERB  Mood… natu…
-     6 trn_001         117 Could you imagine all thos… had   have  VERB  Mood… natu…
-     7 trn_001         143 And I don't know, everybod… thou… think VERB  Mood… natu…
-     8 trn_001         143 And I don't know, everybod… used  use   VERB  Mood… natu…
-     9 trn_001         295 She had like on this reall… had   have  VERB  Mood… natu…
-    10 trn_001         308 You know, he said there wa… said  say   VERB  Mood… natu…
-    # ℹ 4,679 more rows
-
-``` r
 #count of sentences with past tense and a third person pronoun
 past_third_pers |>
   group_by(group) |>
@@ -2451,75 +2383,66 @@ past_third_37_lucifer_scrubs <- past_third_pers |>
   filter(doc_id == "trn_037" | doc_id == "lucifer_drama" | doc_id == "scrubs_2026_comedy") 
 ```
 
-It is convenient to look at these features side by side because past
-tense and third person pronouns are strong indicators of narratives in
-stories. Since these have been shown by Quaglio to be one of the
-differences between TV show discourse and natural discourse, it is worth
-taking a close look at.
+The above code finds examples of sentences that contain a past tense
+verb either followed or preceded by a third person pronoun. It is
+convenient to look at these features side by side because past tense and
+third person pronouns are strong indicators of narratives in stories.
+Since these have been shown by Quaglio to be one of the differences
+between TV show discourse and natural discourse, it is worth taking a
+close look at. There is a massive disparity here.
 
-``` r
-past_third_37_lucifer_scrubs
-```
-
-    # A tibble: 97 × 8
-       doc_id  sentence_id sentence                    token lemma upos  feats group
-       <chr>         <dbl> <chr>                       <chr> <chr> <chr> <chr> <chr>
-     1 trn_037         228 He pulled his hair back.    pull… pull  VERB  Mood… natu…
-     2 trn_037         254 Willy was a little boy, he… saw   see   VERB  Mood… natu…
-     3 trn_037         254 Willy was a little boy, he… had   have  VERB  Mood… natu…
-     4 trn_037         256 And he got some and, went … got   get   VERB  Mood… natu…
-     5 trn_037         257 And they were not cook.     were  be    AUX   Mood… natu…
-     6 trn_037         258 He ate em raw?              ate   eat   VERB  Mood… natu…
-     7 trn_037         259 He thought they were cook … thou… think VERB  Mood… natu…
-     8 trn_037         259 He thought they were cook … were  be    AUX   Mood… natu…
-     9 trn_037         298 They ate em.                ate   eat   VERB  Mood… natu…
-    10 trn_037         299 They were greasy?           were  be    AUX   Mood… natu…
-    # ℹ 87 more rows
-
-Here we see a mini-narrative from the natural discourse. The woman is
-talking about Willy as a boy and a time that he took some uncooked
-tamales. These kinds of narratives are far more common in natural
-discourse (`Quaglio`). Telling stories of course does occur in TV show
-dialogue, but it is generally used as some kind of character moment to
-explain back story. As an alternative, character back story in TV shows
-can be explained through a flash back which does not require these story
-telling features.
+Below we see a mini-narrative from the natural discourse. The woman is
+sharing a story about when a boy names Willy tried to eat raw tamales.
+These kinds of narratives are often far more common in natural discourse
+than the comedy genre (Quaglio, p. 132). The speaker mentions Tina and
+Willy in the story, but neither of these characters are brought up again
+in the conversation. While the story is tangentially related to their
+task, it is not clearly related to anything they were talking about.
 
 Natural: SPEAKER: Tina always makes some tamales? And when Willy was a
 little boy, **he saw** that, **she had** a lot of tamales already. Uh,
 in the shop, and and in the meat and everything? And **he got** some
 and, went out the house? And **they were** not cook.
 
+Our drama example is not a story at all. This episode of Lucifer
+contained no clear narratives. Instead, it had some short sentences like
+the one below that more served as plot reminders than anything else.
+
 Lucifer: SPEAKER: Everyone thought **he died** of a heart attack, but
 Ella figured out he was murdered.
+
+And lastly, the comedy example does feature a narrative. However, it is
+worth noting that the story about the speaker’s past. Related to our
+discussion of character focus through clausal coordination, we see that
+when narratives do occur, they are connected to Kozloff’s notion of
+‘character revelation’ (p. 43). Again, since characters are the focus of
+TV shows, when narratives do occur they need to be related to directly
+to the characters.
 
 Scrubs: SPEAKER: Like my dad, when **he told** me my dog, Puddles, had
 been “discovered” and was moving to Hollywood. I watched 88 dog films
 over the course of 13 years till one day my dad finally admitted that
 Puddles had to be put to sleep when **he bit** our neighbor.
 
-Drama and comedy do not have as many of these continued narratives. In
-Lucifer, for example, this line stands alone as a brief reminder of a
-plot point for the audience. In the comedy example, we see something
-closer to a mini narrative. However, we can see from the overall graphs
-that these mini-narratives (or even longer narratives) are relatively
-rare in comedy.
+Drama and comedy do not have as many of these continued narratives.
+Quaglio’s idea of discourse immediacy again comes into play (p. 132). In
+comedies (and in drama), the immediate action is the focus. Random
+stories that are relatively unconnected to the plot would not fit with
+the functional needs of ‘communication of narrative causality’ and
+‘enactment of narrative events’ (Kozloff pp. 37-41).
 
 #### Summary
 
-Overall, this again suggests that because comedy and drama generally
-focus on what the characters are currently doing and their conversations
-are more focused one establishing their internal feelings and
-perspectives, we do not get the same quantity of stories. As a result,
-one key part of dramaticity could be said to be an increased focus on
-the characters in the present moment. In natural discourse, people spend
-a lot fo time reminiscing, sharing connections through stories
-(`source`).
+Because comedy and drama generally focus on what the characters are
+currently doing and their conversations are more focused one
+establishing their internal feelings and perspectives, we do not get the
+same quantity of narratives As a result, one key part of dramaticity
+could be said to be an increased focus on the characters in the present
+moment.
 
-Comedy features even fewer of these. Characters in sit coms are
-notoriously egotistical. Additionally, the trope of a character in a
-drama telling a heartfelt story that reveals aspects of their
-personality is well-documented (`source`).
+Comedy features even fewer of these. This aligns with Quaglio’s findings
+and suggests that narratives of ‘personal revelation’ might be more
+common in drama.
 
 ``` r
 sessionInfo()
@@ -2527,7 +2450,7 @@ sessionInfo()
 
     R version 4.6.1 (2026-06-24 ucrt)
     Platform: x86_64-w64-mingw32/x64
-    Running under: Windows 11 x64 (build 26200)
+    Running under: Windows 11 x64 (build 26300)
 
     Matrix products: default
       LAPACK version 3.12.1

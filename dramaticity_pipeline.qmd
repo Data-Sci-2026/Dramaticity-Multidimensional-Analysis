@@ -26,6 +26,7 @@ library(quanteda)
 library(udpipe)
 library(pseudobibeR)
 library(RplotterPkg)
+library(ggplot2)
 ```
 
 ## Intro
@@ -130,17 +131,20 @@ Next, we will download an English parsing model through `udpipe`. This is essent
 
 ```{r}
 # 2. Parse with udpipe. The model only needs to be downloaded once. For the first time, use code below.
-
-#model <- udpipe_download_model(language = "english")
-
-#After downloaded once, use code below
-
-model <- udpipe_load_model("private/english-ewt-ud-2.5-191206.udpipe")
+#if not loaded already in private folder, download
+if(!file.exists("private/english-ewt-ud-2.5-191206.udpipe"))
+  model <- udpipe_download_model(language = "english")
 ```
-Once the above code has been run once, only the below code will be necessary to load in the model as below. 
+
 
 ```{r}
-ud_model <- udpipe_load_model(model$file_model)
+#if not already in private folder, assign to ud_model
+if(!file.exists("private/english-ewt-ud-2.5-191206.udpipe"))
+  ud_model <- udpipe_load_model(model$file_model)
+
+#if it is already in private, simply assign that to ud_model
+if(file.exists("private/english-ewt-ud-2.5-191206.udpipe"))
+  ud_model <- udpipe_load_model("private/english-ewt-ud-2.5-191206.udpipe")
 ```
 
 And parse each character in the corpus. This process takes some time, around ten minutes. 
@@ -151,13 +155,13 @@ parsed <- udpipe_annotate(ud_model, x = as.character(corp), doc_id = docnames(co
 Note that we are also going to create a data frame version of parsed. This will be useful later on in the analysis section. 
 
 ```{r}
-if(dir.exists("private/parsed_df.csv"))
+if(file.exists("private/parsed_df.csv"))
   parsed_df <- read_csv("private/parsed_df.csv")
 
-if(!dir.exists("private/parsed_df.csv")) 
+if(!file.exists("private/parsed_df.csv")) 
   parsed_df <- as.data.frame(parsed)
 
-if(!dir.exists("private/parsed_df.csv"))
+if(!file.exists("private/parsed_df.csv"))
   write_csv(parsed_df, "private/parsed_df.csv")
 ```
 
@@ -165,19 +169,20 @@ Finally, we can get the feature weights which will be used in the second half of
 
 ```{r}
 # 3. Count the features: one row per document
-#since we've already created and saved this document, we can simply load it in as below
-features <- biber(parsed)
+#if this document hasn't already been created and saved to private, save here
+if(!file.exists("private/features.csv"))
+  features <- biber(parsed)
 ```
 
-Once this is done once, we can simply use a saved csv from there on. 
+Code for saving features as a csv for later:
 
 ```{r}
 #| output: false
 
-if(dir.exists("private/features.csv"))
+if(file.exists("private/features.csv"))
   features <- read_csv("private/features.csv")
 
-if(!dir.exists("private/features.csv"))
+if(!file.exists("private/features.csv"))
   write_csv(features, "private/features.csv")
 ```
 
@@ -330,26 +335,6 @@ summary(m_df_2)
 
 From the above summary, we can see that our mean is 0, since these numbers of have been standardized around 0. 
 
-Checking residuals for bell curve shape. 
-
-```{r}
-res_d1 = (residuals(model_d1))
-
-res_d1 |>
-  data.frame() |>
-  ggplot(aes(x = res_d1)) +
-  geom_histogram()
-
-res_d2 = (residuals(model_d2))
-
-res_d2 |>
-  data.frame() |>
-  ggplot(aes(x = res_d2)) +
-  geom_histogram()
-```
-
-Both histograms show fairly minimal skew. 
-
 And now we can create our models. We will get an analysis of variance table as well as a summary statistics table with p-value, f-value, and r squared being the main units to report and consider.
 
 ```{r}
@@ -371,6 +356,26 @@ summary(model_d2)
 ```
 
 To the contrary, for D2 the groups' mean scores do appear to be significantly different. D2 is accounting for about 81% of the variance and the p-value is highly significant.
+
+Checking residuals for bell curve shape. 
+
+```{r}
+res_d1 = (residuals(model_d1))
+
+res_d1 |>
+  data.frame() |>
+  ggplot(aes(x = res_d1)) +
+  geom_histogram()
+
+res_d2 = (residuals(model_d2))
+
+res_d2 |>
+  data.frame() |>
+  ggplot(aes(x = res_d2)) +
+  geom_histogram()
+```
+
+Both histograms show fairly minimal skew. 
 
 ## Defining Dimensions
 
@@ -662,9 +667,13 @@ pred_modal <- parsed_df |>
   #put them in order of frequency and only take the most common 10
   slice_max(order_by = frequency, n = 3) 
 
-pred_modal 
+pred_modal |>
+  ggplot(aes(x = lemma, y = frequency, fill = group)) +
+  geom_bar(stat = "identity", position = "dodge")
+
+pred_modal
 ```
-Looking at the actual numbers, we see that 'would' and 'will' are the most important modals for determining these counts by far. To find out why this is the case, let's take a closer look at an example from each of our groups. 
+Looking at the actual words, we see that 'would' and 'will' are the most important modals for determining these counts by far. To find out why this is the case, let's take a closer look at an example from each of our groups. 
 
 ```{r}
 modal_examps <- parsed_df |>
@@ -825,7 +834,10 @@ Based on both the raw and regularized numbers, natural discourse clearly uses cl
 ```{r}
 clausal_white_sunny_31 |>
   group_by(doc_id) |>
-  count(lemma)
+  count(lemma) |>
+  #graph comparing lemma counts by doc_id
+  ggplot(aes(x = lemma, y = n, fill = doc_id)) +
+  geom_bar(stat = "identity", position = "dodge")
 ```
 
 Looks like these shows follow the overall trend very closely with comedy having the fewest clausal coordinators.
@@ -922,7 +934,10 @@ In this case, our raw counts differ from the normalized trend. By looking at the
 wh_trn_057 |>
   filter(doc_id == "trn_057" | doc_id == "beauty_in_black_drama" | doc_id == "curb_your_enthusiasm_comedy") |>
   group_by(doc_id) |>
-  count(lemma)
+  count(lemma) |>
+  #comparing lemma counts by doc_id
+  ggplot(aes(x = lemma, y = n, fill = doc_id)) +
+  geom_bar(stat = "identity", position = "dodge")
 ```
 
 These results are quite shocking! Admittedly, these are TV shows with *particularly* high counts, but the trend holds true for many of the TV shows. Why is this the case? 
@@ -951,8 +966,6 @@ Based on the overall counts, this also seems to be slightly more common in comed
 ```{r}
 first_pron <- features |> 
   select(doc_id, f_06_first_person_pronouns) 
-
-first_pron
 
 first_pron_graph <- first_pron |>
   mutate(doc_id = case_when(str_detect(doc_id, "trn") ~ "natural",
@@ -1009,11 +1022,10 @@ first_count
 #count of lemma in samples
 first_019_last_adults |>
   group_by(doc_id) |>
-  count(lemma)
-```
-
-```{r}
-first_019_last_adults
+  count(lemma) |>
+  #comparing lemma count by doc_id
+  ggplot(aes(x = lemma, y = n, fill = doc_id)) +
+  geom_bar(stat = "identity", position = "dodge")
 ```
 
 Ok, we can see from these results that the most common pronoun is 'I' by far. Next is 'we' with 'my' being a sometimes close second. All other pronouns look surprisingly rare. Starting with drama and comedy, an explanation for the greater number of first person pronouns can be found when considering the main topic of TV shows: the characters. TV shows are largely about the characters they depict. First person pronouns are a primary way for characters to make observations, statements, and emotional expressions within the dialogue. 'We' is so prominent in this episode of The Last of Us, for instance, because it is largely about a couple discussing their lives and their relationship during an apocalypse. 
@@ -1099,17 +1111,32 @@ first_count <- first_count |>
   left_join(word_counts, by = "group") |>
   mutate(normalized = (first_count / total_words) * 1000)
 
+#raw count chart
 first_count
 
-#let's try extracting the "to word" expressions. We'll only look at the very common ones, the ones that occured more than ten times in a document
+#let's try extracting the "to word" expressions. We'll only look at the very common ones, the ones that occurred more than ten times in a document
+
+#graph of most common words following inf
 most_common_following <- infin |>
+  #extract words after inf
   mutate(full_inf = str_extract(sentence, "to \\w+ ")) |>
+  #group by groups
   group_by(group) |>
+  #count em
   count(full_inf) |>
+  #only keep the values larger than 10
   filter(n > 10) |>
   arrange(desc(n), .by_group = TRUE)
 
+#most common chart
 most_common_following
+
+#graph limiting most common to counts higher than 80 and ignoring NA
+most_common_following |>
+  filter(n > 80) |>
+  filter(!is.na(full_inf)) |>
+  ggplot(aes(x = full_inf, y = n, fill = group)) +
+  geom_bar(stat = "identity", position = "dodge")
 
 most_common_preceding <- infin |>
   mutate(full_inf = str_extract(sentence, "\\w+ to")) |>
@@ -1118,7 +1145,14 @@ most_common_preceding <- infin |>
   filter(n > 10) |>
   arrange(desc(n), .by_group = TRUE)
 
+#most common preceding chart
 most_common_preceding
+
+most_common_preceding |>
+  filter(n > 80) |>
+  filter(!is.na(full_inf)) |>
+  ggplot(aes(x = full_inf, y = n, fill = group)) +
+  geom_bar(stat = "identity", position = "dodge")
 
 #specific examples
 inf_005_ted_percy <- infin |>
@@ -1126,7 +1160,7 @@ inf_005_ted_percy <- infin |>
   filter(doc_id == "percy_jackson_and_the_olympians_drama" | doc_id == "trn_005" | doc_id == "ted_comedy") 
 ```
 
-Above we have the counts, followed by the most common word after an infinitive, followed by the most common word before an infinitive. Note that these do note account for forms like 'gotta' or 'wanna'.
+Above we have the counts, followed by the most common word after an infinitive, followed by the most common word before an infinitive. Note that these do note account for forms like 'gotta' or 'wanna'. Also, have to would definitely be worth exploring in the future as it seems quite a bit less common in TV show discourse. 
 
 Looking at the normalized column for the first table, we see the same trend as the graph above. When looking at the most common word before the infinitive, an interesting pattern emerges for verbs of desire before an infinitive. The total for 'want to' and 'need to' reflect the differences to some extent. Admittedly, this definitely doesn't explain the difference and it puts drama higher than comedy without any other explanation, but it does suggest that at least part of the reason infinitives are more common in TV show dialogue is because infinitives are frequently used to express desires, wants, and perspectives in general.
 
@@ -1135,7 +1169,9 @@ desire counts:
 
 ```{r}
 inf_005_ted_percy |>
-  filter(str_detect(sentence, "((W|w)ant to)|((N|n)eed to)")) 
+  filter(str_detect(sentence, "((W|w)ant to)|((N|n)eed to)")) |>
+  group_by(doc_id) |>
+  count()
 ```
 
 Infinitives are being used in the drama below in many ways, but in Percy's final line on 1024, we see an expression of desire. Percy is expressing that he wants a say in what is going on in the group. This kind of direct expression of desire is common in drama as it is yet another tool for expressing character desires. 

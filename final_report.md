@@ -31,23 +31,31 @@ Three group were created in order to complete the multidimensional analysis.
 First, the natural group came from the Santa Barbara Corpus of Spoke American English, which is made up of 60 conversations of individuals across the US.
 The transcripts contained time stamps, the speaker names, and the annotated text.
 These documents were first cleaned up to leave only the text so that they could be automatically tagged and counted.
-Some of the documents had isolated null characters that had to be manually removed as well as annotation comments and missalignments that had to be corrected.
-A series of regular expressions were then used to remove the annotations.
+Some of the documents had isolated null characters that had to be manually removed as well as annotation comments and misalignments that had to be corrected.
+A code function made up of regular expressions were then used to remove the annotations.
 
 Next, comedy and drama groups were created by web scraping transcripts from the website Scraps from the Loft.
-Every TV show on the website which met the guidelines laid out in [Scraps from the Loft](scraps_from_loft_pipeline.md) was copied into a data frame to record the genre (which was found on wikipedia).
+This website is an online magazine featuring articles centered on various media entertainment (movies, TV, books, etc).
+The site also features transcripts, including TV show transcripts.
+From the TV show archive, every transcript which met the guidelines laid out in the [project plan](project_plan.md) was copied into a data frame to record the genre (which was found on wikipedia).
 There were only 28 accepted TV shows in the comedy genre, so all of them were used.
 Then, 32 of the accepted drama TV shows were randomly selected, resulting in a total of 60 TV show transcripts.
 Again, these transcripts were cleaned up so that only the actual dialogue from the characters remained.
 
 All 120 texts were added to a data frame with a unique ID column to distinguish each of them.
+In total, the word count of the resulting corpus is composed of roughly 538,000 words. 
+In total, the word count for the sixty transcripts is approximately 263,335
+The total word count for the sixty transcripts is approximately 275,607	
 The R package `pseudobiber` was then used to tag every text. 
 The package uses `spaCy` to tag the documents and then R code to count all 67 Biber features normalized per 1000 words.
 The R package `mda.biber` was used to [decide on dimensions](mda.md) and then run the mutlidimensional analysis.
 
-Finally, 
+Finally, I completed a linear regression to see if the scores for each group were significantly different along each dimension.
 
 ### Results and Interpreting Dimensions
+
+The first step after getting the results of a multidimensional analysis is to interpret the dimensions.
+A full account of this process can be found in the [dramaticity pipeline](dramaticity_pipeline.md) under Defining Dimensions.
 
 
 

@@ -18,6 +18,10 @@ Note that neither of these sources allow sharing of transformed data.
 Therefore, to replicate this repository it will be necessary to recreate any many of the data frames on the local computer. 
 The pipelines, however, lay out the exact process for doing so.
 
+Du Bois, John W., Wallace L. Chafe, Charles Meyer, Sandra A. Thompson, Robert Englebretson, and Nii Martey. 2000-2005. Santa Barbara corpus of spoken American English, Parts 1-4. Philadelphia: Linguistic Data Consortium.
+
+Scraps from the loft. (2026, June 30). https://scrapsfromtheloft.com/ 
+
 ### Repository Map
 
 The following is a list of the components of this data frame with a brief description of what they do.
@@ -49,12 +53,5 @@ The following is a list of the components of this data frame with a brief descri
 - Scraps from the Loft Pipeline [quarto](scraps_from_loft_pipeline.qmd)/[rendered](scraps_from_loft_pipeline.md): process for scraping, cleaning, and organizing the TV show transcripts
 
 - Dramaticity Pipeline [quarto](dramaticity_pipeline.qmd)/[rendered](dramaticity_pipeline.md): process for combining the two data sources, running the multidimensional analysis, and an exploration of the results
-
-
-### Data References
-
-Du Bois, John W., Wallace L. Chafe, Charles Meyer, Sandra A. Thompson, Robert Englebretson, and Nii Martey. 2000-2005. Santa Barbara corpus of spoken American English, Parts 1-4. Philadelphia: Linguistic Data Consortium.
-
-Scraps from the loft. (2026, June 30). https://scrapsfromtheloft.com/ 
 
 
