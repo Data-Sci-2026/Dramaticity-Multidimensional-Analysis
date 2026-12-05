@@ -30,7 +30,11 @@ The following is a list of the components of this data frame with a brief descri
 
 - [Progress Report](progress_report.md): 3 progress reports explaining how the project changed
 
+- [License](LICENSE.md): the license for using/duplicating this repository
+
 - [Multidimensional Analysis Explanation](mda.md): notes for understanding how an MDA is run
+
+- [Biber's 67 features](biber_features.md): all of Biber's 67 features explained and with examples as well as specific word and tag lists; taken from `pseudobiber`
 
 - Santa Barbara Pipeline [quarto](santa_barbara_corpus_pipeline.qmd)/[rendered](santa_barbara_corpus_pipeline.md): process for loading, cleaning, and organizing the Santa Barbara files
 
