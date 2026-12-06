@@ -27,7 +27,7 @@ In answering these research questions, I hope to gain some new understanding of 
 
 Multidimensional analysis is a type of factor analysis. 
 This study uses Biber's 1988 study of register as a framework, including borrowing Biber's 67 linguistic features. 
-For more information on how a factor analysis works, see the [MDA document](mda.md)
+For more information on how a factor analysis works, see the [MDA document](mda.md).
 
 Three group were created in order to complete the multidimensional analysis. 
 For each source, only the text was used from the document.
@@ -45,8 +45,6 @@ Once the dimensions were calculated, they had to be defined in a qualitative pro
 Finally, I completed a linear regression to see if the scores for each group were significantly different along each dimension.
 
 ## Results and Discussion
-
-For specific excerpts and examples of the features described, see the Analysis section of the [dramaticity pipeline](dramaticity_pipeline.md)
 
 ![Stick plot of Dimension 1 mean scores](figures_graphs/unnamed-chunk-23-1.png)
 
@@ -81,8 +79,9 @@ These categories were formulated by considering past literature and our definiti
 Each of category has multiple features associated with it. 
 While a feature on its own may not necessarily suggest dramaticity, their co-occurrence in dimension 2 strengthens the idea that they are underlyingly determining differences in register. 
 
-The rest of the analysis will consider each of the features within these groups as they relate to dramaticity.
-In considering these groups, RQ2 and RQ3 will be answered. 
+The rest of the analysis will consider each of the features within these groups as they relate to dramaticity in order to answer RQ2.
+Throughout this exploration, RQ3 will also be considered. 
+For specific excerpts and examples of the features described, see the Analysis section of the [dramaticity pipeline](dramaticity_pipeline.md)
 
 ### Interactivity
 
