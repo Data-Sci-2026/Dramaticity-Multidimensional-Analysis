@@ -42,7 +42,7 @@ file <- str_subset(file, "^000", negate = TRUE) |>
   str_remove_all("[A-Z]+_?\\d?:") |>
   #removes speaker names not followed by colon as long as they are longer than 4
   str_remove_all("[A-Z]{4,}") |>
-  #removes all time stamps
+  #removes all time stamps whether a tab is between them or a space
   str_remove_all("\\d+\\.\\d+\t\\d+\\.\\d+") |>
   str_remove_all("\\d+\\.\\d+ \\d+\\.\\d+") |>
   #removes all tabs

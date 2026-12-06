@@ -3,6 +3,9 @@ title: "Dramaticity Pipeline"
 author: "Zach Shultz"
 date: 11/6/2026
 format: gfm
+knitr:
+  opts_chunk:
+    fig.path: "figures_graphs"
 ---
 
 ## Prereqs
@@ -150,7 +153,7 @@ if(file.exists("private/english-ewt-ud-2.5-191206.udpipe"))
 And parse each character in the corpus. This process takes some time, around ten minutes. 
 
 ```{r}
-parsed <- udpipe_annotate(ud_model, x = as.character(corp), doc_id = docnames(corp), trace = 100)
+parsed <- udpipe_annotate(ud_model, x = as.character(corp), doc_id = docnames(corp))
 ```
 Note that we are also going to create a data frame version of parsed. This will be useful later on in the analysis section. 
 
@@ -293,7 +296,7 @@ d2_stick$layers[[2]]$aes_params$size <- 5
 d1_stick
 d2_stick
 ```
-This graph is a useful tool for understanding what the dimension analysis does. Based on the mean scores we saw earlier, the graph places all groups around 0. Since scores are averaged around 0, it is very easy to see how the different groups are on opposite ends of the spectrum for this dimension. 
+This graph is a useful tool for understanding what the factor analysis does. Based on the mean scores we saw earlier, the graph places all groups around 0. Since scores are averaged around 0, it is very easy to see how the different groups are on opposite ends of the spectrum for this dimension. 
 
 ```{r}
 heatmap_mda(mda_results, n_factor = 1)

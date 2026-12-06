@@ -53,6 +53,8 @@ rsconnect/
 private/
 private_test/
 sb_improved_scratchpad.qmd
+biber_features.html
+final_report.html
 
 # ud pipelines
 *.udpipe
