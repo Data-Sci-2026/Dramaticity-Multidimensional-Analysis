@@ -1,6 +1,6 @@
 # Dramaticity: A Multidimensional Analysis of Linguistic Features within TV Show and Natural Discourse
 
-### Introduction
+## Introduction
 
 Dialogue created for entertainment, while (usually) meant to sound natural, often takes on an unnatural quality. 
 A number of researchers have examined the differences between natural discourse and TV show discourse (Bednarek, Kozloff, Quaglio).
@@ -23,48 +23,38 @@ The following research questions were used to guide this study:
 
 In answering these research questions, I hope to gain some new understanding of the differences between natural language and TV show discourse.
 
-### Method
+## Method
 
 Multidimensional analysis is a type of factor analysis. 
 This study uses Biber's 1988 study of register as a framework, including borrowing Biber's 67 linguistic features. 
 For more information on how a factor analysis works, see the [MDA document](mda.md)
 
 Three group were created in order to complete the multidimensional analysis. 
+For each source, only the text was used from the document.
 First, the natural group came from the Santa Barbara Corpus of Spoke American English, which is made up of 60 conversations of individuals across the US.
-The transcripts contained time stamps, the speaker names, and the annotated text.
-These documents were first cleaned up to leave only the text so that they could be automatically tagged and counted.
-Some of the documents had isolated null characters that had to be manually removed as well as annotation comments and misalignments that had to be corrected.
-A code function made up of regular expressions were then used to remove the annotations.
-
 Next, comedy and drama groups were created by web scraping transcripts from the website Scraps from the Loft.
 This website is an online magazine featuring articles centered on various media entertainment (movies, TV, books, etc).
-The site also features transcripts, including TV show transcripts.
-From the TV show archive, every transcript which met the guidelines laid out in the [project plan](project_plan.md) was copied into a data frame to record the genre (which was found on wikipedia).
-There were only 28 accepted TV shows in the comedy genre, so all of them were used.
-Then, 32 of the accepted drama TV shows were randomly selected, resulting in a total of 60 TV show transcripts.
-Again, these transcripts were cleaned up so that only the actual dialogue from the characters remained.
+Using criteria found in the [project plan](project_plan.md), 28 comedy TV shows and 32 drama TV shows were selected.
 
 All 120 texts were added to a data frame with a unique ID column to distinguish each of them.
 In total, the word count of the resulting corpus is composed of roughly 538,000 words. 
-In total, the word count for the sixty transcripts is approximately 263,335
-The total word count for the sixty transcripts is approximately 275,607	
-The R package `pseudobiber` was then used to tag every text. 
-The package uses `spaCy` to tag the documents and then R code to count all 67 Biber features normalized per 1000 words.
+The R package `pseudobiber` was then used to tag every text and count Biber's 67 features. 
 The R package `mda.biber` was used to [decide on dimensions](mda.md) and then run the MDA.
 It was decided after review of the scree plot that 2 dimensions would be the best parameters for running the analysis.
 Once the dimensions were calculated, they had to be defined in a qualitative process described at length in the [dramaticity pipeline](dramaticity_pipeline.md)
-
 Finally, I completed a linear regression to see if the scores for each group were significantly different along each dimension.
 
-### Results and Discussion
+## Results and Discussion
 
-![Stick plot of Dimension 1 mean scores](figures_graphs/figure-commonmark/unnamed-chunk-23-1.png)
+For specific excerpts and examples of the features described, see the Analysis section of the [dramaticity pipeline](dramaticity_pipeline.md)
+
+![Stick plot of Dimension 1 mean scores](figures_graphs/unnamed-chunk-23-1.png)
 
 The above stick plot displays the mean scores for each group along dimension 1.
 Based on the features which made up dimension 1, the underlying dimension which it is measuring can be described as **Plot/content heavy - Plot/content light**.
 The scores for each group on this dimension are not significantly different (p>.05) and account for a very small amount of the variance between the groups (multiple R-squared = .02).
 
-![Stick plot of Dimension 2 mean scores](figures_graphs/figure-commonmark/unnamed-chunk-23-2.png)
+![Stick plot of Dimension 2 mean scores](figures_graphs/unnamed-chunk-23-2.png)
 
 Dimension 2, in contrast, is best described as **natural - TV show discourse**. 
 Dimension 2 was also found to be an extremely significant determiner for group factor scores (p<.001) and to account for a large amount of the variance (multiple R-squared = .81).
@@ -86,65 +76,139 @@ f_09_pronoun_it	|0.3889476	|f_44_mean_word_length|	-0.3608020
 f_38_other_adv_sub	|0.3854133||
 f_50_discourse_particles|	0.3705830||
 
-Upon analyzing each feature from dimension 2, the categories below were created to better understand *why* these features higher/lower in a given group.
-These groups were formulated by considering past literature and our definition of dramaticity. 
-Each of these categories has multiple features associated with it. 
+Upon analyzing each feature from dimension 2, three categories were created to better understand *why* these features higher/lower in a given group.
+These categories were formulated by considering past literature and our definition of dramaticity. 
+Each of category has multiple features associated with it. 
 While a feature on its own may not necessarily suggest dramaticity, their co-occurrence in dimension 2 strengthens the idea that they are underlyingly determining differences in register. 
 
-**Interactivity:**
-
-- predictive modals
-
-- clausal coordination
-
-**Character focus:**
-
-- WH-questions
-
-- first person pronouns
-
-- infinitives
-
-**Narratives:**
-
-- third person pronouns 
-
-- past tense
-
-- second person pronouns
-
-- first person pronouns
-
 The rest of the analysis will consider each of the features within these groups as they relate to dramaticity.
-In considering these groups, RQ2 and RQ3 will be considered. 
+In considering these groups, RQ2 and RQ3 will be answered. 
 
 ### Interactivity
 
 #### Predictive Modals
-![Stick plot of Dimension 2 mean scores](figures_graphs/figure-commonmark/unnamed-chunk-23-2.png)
+
+![Predictive Modal Counts by Group](figures_graphs/unnamed-chunk-42-1.png)
+
+Predictive Modals, which are modals like those seen in the graph below, are significantly more common in the natural group. 
+While modals have been considered by other authors, predictive modals have never been discussed to my knowledge.
+
+![Lemma Counts by Group](figures_graphs/unnamed-chunk-44-1.png)
+
+In looking at a count of the most common predictive modals, we can see that both 'will' and 'would' are quite common.
+It seems that these modals are used more often in our natural group as an argumentative strategy. 
+'Would' and 'will are often used to make assertions.
+This suggests that the manner of interaction when it comes to arguments is being represented differently in TV show discourse.
+Through a more thorough analysis, a firm answer could be discerned. 
+It is possible that TV shows prefer more explicit methods of assertion making, perhaps choosing to omit modals all together.
+In any case, there does not seem to be much difference for this feature between the drama and comedy genres. 
+
+#### Clausal Coordination
+
+![Clausal Coordination Counts by Group](figures_graphs/unnamed-chunk-46-1.png)
+
+Clausal coordination is also more common in the natural group.
+This form has also not been considered much in previous literature.
+
+![Lemma Counts by Sampled Group](figures_graphs/unnamed-chunk-48-1.png)
+
+Within our sampled transcripts, we see that 'and' and 'but' are the most common joiners of for clausal coordination.
+This feature has been found to suggest a more interactive discourse (Biber, 106).
+There is not a noticeable difference between drama and comedy in terms of clausal coordination counts.
+
+#### Summary 
+
+While TV show discourse has been found to be *more* interactive than natural discourse in the past, our findings suggest that it may depend on the manner of interaction (Quaglio 2009).
+Natural discourse utilizes specific strategies that TV show discourse may opt out of in order to heighten the excitement of a dialogue or make the information more clear (Quaglio 2009; Bednarek 2018)
+
+## Character Focus and Emotional Revelation
+
+#### WH-Questions
+
+![WH-Question Counts by Group](figures_graphs/unnamed-chunk-49-1.png)
+
+WH-questions are found at a much higher rate in both of the TV show groups.
+WH-questions have been found to be one of the most salient feature differences between TV show and natural discourse (Kozloff 2000; Bednarek 2014; Bednarek 2018)
+
+![Lemma Counts by Sampled Group](figures_graphs/unnamed-chunk-51-1.png)
+
+'What' is by far the most common word for leading a WH question based on our example transcripts.
+Bednarek also found high rates of 'what in her 2014 study (Bednarek).
+WH-questions serve multiple useful purposes in TV show.
+They can explain and advance the plot, create tension between characters, reveal inner thoughts and emotions and create heightened dramatic content (Bednarek 2014).
+Therefore, it is not surprising that this is a significant marker of dramaticity. 
+Comedy also seems to use them more consistently and at a higher rate, which aligns with findings by Quaglio (2009).
+
+#### First Person Pronouns
+
+![First Person Pronoun Counts by Group](figures_graphs/unnamed-chunk-52-1.png)
+
+First person pronouns are found to be more common in TV show discourse.
+While they are not discussed directly in the literature, an emphasis on the characters has been emphasized (Kozloff 2000; Bednarek 2014).
+High use of first person pronouns suggests that characters in TV shows are more often discussing themselves in some form.
+It is perhaps obvious that since characters are the central focus of narratives, they will likely talk about themselves more than individuals in a natural discourse.
+In many instances, these first person pronouns are a tool to express a characters inner emotions or their evaluation of a situation.
+Both genres use first person pronouns in very similar rates.
+
+#### Summary
+
+In summary, many linguistic features of dramaticity co-occur to create a focus on the characters and their emtotions. 
+Quaglio finds that emotional language is one of the key differences between the language of the TV show Friends and natural discourse (Quaglio 2009).
+While many strong features of emotion (suasive verbs, adjectives, emphatics) are not present on dimension 2, this is doubtless still an important difference for understanding dramaticity. 
+
+## Narratives
+
+#### Third Person Pronouns and Past Tense
+
+![Stick plot of Dimension 2 mean scores](figures_graphs/unnamed-chunk-57-1.png)
+![Stick plot of Dimension 2 mean scores](figures_graphs/unnamed-chunk-57-2.png)
+
+Third Person pronouns and past tense are being considered together because they are strongly associated with narratives (Biber 1988; Quaglio 2009; Bednarek 2018).
+The amount of narratives in a discourse is another extremely salient difference for our groups. 
+Quaglio uses the idea of discourse immediacy to explain this (Quaglio 2009).
+Discourse immediacy is the extent to which a discourse is focused on the current happenings.
+In a TV show, the present plot or happenings almost always take precedence.
+Two of Kozloff's functional differences between movie discourse and natural discourse- communication of narrative causality and enactment of narrative events- relate to this important difference.
+So, one very important predictor of dramaticity is the amount of narratives that occur. 
+
+#### Summary
+
+It is worth noting that second person pronouns and first person pronouns inversely co-occurring strengthens the category of narratives.
+Biber's second dimension is also a narrative dimension, and these features are distributed in exactly the same way.
+While a lack of narratives may not be as obviously related to making a discourse seem 'stilted' or 'fake', a high degree of discourse immediacy is at least rarer for natural conversations.
+In natural conversations, based on observations of the present corpus, participants are often more likely to shift to new topics than not.
+
+## Conclusion
+
+While dramaticity is a nebulous characterization, a consideration of concrete features has helped to ground it somewhat.
+TV shows and natural language have different functional purposes, so it makes sense that TV show discourse sounds quite different (Kozloff 2000; Bednarek 2018).
+What these differences are, exactly, can be described along a continuum of co-occuring features. 
+However, it is much more of a challenge to explain which of these features actually make a difference in how a discourse is perceived.
+
+Many findings in this analysis echo previous understandings.
+These features, given that they have been repeatedly found to be significant, should not be ignored.
+But some new findings from this analysis, namely predictive modals, warrent a deeper look. 
 
 
-D1
-Residual standard error: 13.98 on 117 degrees of freedom
-Multiple R-squared:  0.02187,	Adjusted R-squared:  0.005153 
-F-statistic: 1.308 on 2 and 117 DF,  p-value: 0.2742
+## Reflection
 
-D2
-Multiple R-squared:  0.8193,	Adjusted R-squared:  0.8162 
-F-statistic: 265.3 on 2 and 117 DF,  p-value: < 2.2e-16
+The completion of this project was not without challenges. 
+Most notably, the process of preparing and cleaning the Santa Barbara Corpus for this analysis had to be reconsidered multiple times as new problems popped up.
+Corruption of certain documents, differences in annotations, and typos were all pervasive.
+Simplifying the process of cleaning ended up being the solution, and in retrospect would have saved substantial time.
+Additionally, there were some difficulties in working out what package to use for tagging and counting the documents.
+Originally, a step was implemented using python code, but luckily this was able to be simplified with an R package. 
+Lastly, it was quite time consuming to replicate the `mda.biber` code in order to extract useful samples for the final analysis.
+If not for very clear code documentation, it likely would have been impossible.
+All of it was worth the effort in the name of completing the project. 
 
-
-### Conclusion & Future Directions
-
-### Reflection
-
-### References
+## References
 
 Al‐Surmi, M. (2012). Authenticity and TV Shows: A Multidimensional Analysis Perspective. TESOL Quarterly, 46(4), 671–694. https://doi.org/10.1002/tesq.33
 
-Bednarek, M. (2018). Language and Television Series: A Linguistic Approach to TV Dialogue. Cambridge University Press. https://doi.org/10.1017/9781108559553
-
 Bednarek, M. (2014). ‘Who are you and why are you following us?’ Wh-questions and communicative context in television dialogue. In Flowerdew, J., ed., Discourse in Context. London: Bloomsbury Academic, pp. 49–70.
+
+Bednarek, M. (2018). Language and Television Series: A Linguistic Approach to TV Dialogue. Cambridge University Press. https://doi.org/10.1017/9781108559553
 
 Biber, D. (1988). Variation across speech and writing. Cambridge University Press. 
 
