@@ -79,7 +79,7 @@ represent outliers for the current study. These texts are one-way
 discourses such as lectures, speeches, and sermons. There are ten of
 these documents and they are listed below. In duplicating this analysis,
 it may be wise to exclude these outliers (the df
-`all_transcripts_limited` showcases this). For the present study, this
+`all_transcripts_limited` demonstrates how). For the present study, this
 path was explored briefly. However, the changes to the features which
 make up factor 2 (discussed below) were minimal. Only a single new
 feature was added and no features were removed. The changes were much
@@ -266,17 +266,19 @@ if(!file.exists("private/features.csv"))
   write_csv(features, "private/features.csv")
 ```
 
-## Getting Factor Scores
+## Getting Factor Loadings
 
 As can be seen in the `features` data structure, we have feature counts
 for each text. These can now be run through another series of functions
-to get the overall feature scores for the 67 linguistic features for
-each text and factor scores.
+to get the overall factor loadings for the 67 linguistic features for
+each text.
 
 Once read in, the process described
 [here](https://cran.r-project.org/web/packages/mda.biber/vignettes/introduction.html)
 is used to run the MDA. This is the second half of David Brown’s
 pipeline!
+
+### Preparing Groups
 
 Note that the documents are being given new names below such that each
 individual file is represented by it’s category without more specific
@@ -300,7 +302,7 @@ This changes the labels of the id column so that our groups are formed,
 turns them into factors, and removes any columns with 0 instances. Any
 features not observed should not be there to run a proper MDA as below.
 
-## Determining Ideal Number of Factors
+### Determining Ideal Number of Factors
 
 The next step in the analysis is to decide on how many factors should be
 formed from the factor loadings. See the [MDA](mda.md) document for more
@@ -348,7 +350,7 @@ As we can see, there are multiple areas of dark blue (high correlation)
 and dark red (high inverse correlation). Therefore, we know that a
 multidimensional analysis makes sense for these groups.
 
-## Running the MDA
+### Running the MDA
 
 Next we are running the MDA. Essentially, we are getting mean scores for
 the significant feature loadings within each factor (\>.35).
@@ -379,7 +381,8 @@ in Factor 1, natural is quite distinct from the TV show groups in Factor
 lead to a better understanding of where dramaticity comes into play.
 These differences can be even better visualized in graphic form.
 
-Below are the highest correlation features by factor.
+Below are the most correlated features by factor (for positive values.
+Negative values that are the most correlated at the very bottom).
 
 ``` r
 #note that mda_results contains the raw values while specifying loadings gets us the values normalized around 0
@@ -531,9 +534,9 @@ attributes(mda_results)$loadings |> arrange(-Factor2)
     f_43_type_token               0.373395321 -0.838171465
 
 Below, we can see each of our groups along both factors. Note that I am
-using the term dimension here. This is because as we begin to compare
-our groups along the factors, it is more accurate to treat it as a
-dimension.
+using the term dimension in the code below. This is because as we begin
+to compare our groups along the factors, it is more accurate to treat it
+as a dimension.
 
 ``` r
 #mapping the mean factor scores centered around 0
@@ -610,8 +613,8 @@ expect fewer adverbs to be present and vice versa.
 A good next step in the analysis is to determine whether these groupings
 are significantly different within each factor. In other words, how well
 is group membership explained by the factor loadings for each factor.
-The the independent variable and factor scores will be the dependent
-variable.
+The groups will be the independent variable and factor loadings will be
+the dependent variable.
 
 To do this, we will first need a data frame made up of the loadings for
 each document. Then, we will have to ensure that the data is ordered by
@@ -629,7 +632,7 @@ m_df_2 <- mda_results |>
 ```
 
 ``` r
-#ok we need to make sure group is ordered properly
+#ok we need to make sure group is treated properly
 m_df_1$group <- as.factor(m_df_1$group)
 
 m_df_2$group <- as.factor(m_df_2$group)
@@ -662,10 +665,11 @@ summary(m_df_2)
                   Max.   : 21.301  
 
 From the above summary, we can see that our mean is 0, since these
-numbers of have been standardized around 0.
+numbers of have been standardized around 0. Our quartiles are generally
+balanced, though factor 1 may have some skew.
 
-And now we can create our models. We will get an analysis of variance
-table as well as a summary statistics table with p-value, f-value, and r
+And now we create our models. We will get an analysis of variance table
+as well as a summary statistics table with p-value, f-value, and r
 squared being the main units to report and consider.
 
 ``` r
@@ -789,14 +793,17 @@ understand these results.
 
 ``` r
 ggplot(m_df_1, aes(x = group, y = Factor1, fill = group)) +
-  geom_boxplot()
+  geom_boxplot() +
+  labs(y = "Dimension1")
 ```
 
 ![](figures_graphs/unnamed-chunk-32-1.png)
 
 ``` r
 ggplot(m_df_2, aes(x = group, y = Factor2, fill = group)) +
-  geom_boxplot()
+  geom_boxplot() +
+  labs(y = "Dimension2"
+       )
 ```
 
 ![](figures_graphs/unnamed-chunk-32-2.png)
@@ -805,6 +812,10 @@ SO, I think this tells us a lot about the data. In particular, we can
 see that Factor 1 shows far more overlap between the groups. In
 particular, natural has a massive spread and their are document outliers
 that exceed even the highest scoring TV show within the drama group.
+Note that some of these outliers were removed by removing the one way
+discourses discussed at the beginning of this document. Another sign
+that to make dimension 1 more accurate, removing these may be
+worthwhile.
 
 ## Separating the dimensions
 
@@ -1034,11 +1045,8 @@ d1_stick
 ![](figures_graphs/unnamed-chunk-36-1.png)
 
 Dimension 1 is slightly larger and is composed of 15 positive features
-and 13 negative ones. It is possible that this dimension is a bit
-overloaded (in the sense that it is trying to describe multiple
-underlying dimensions at the same time) which makes it more challenging
-to interpret. It groups comedy and natural discourse closer together on
-one end and drama on the other.
+and 13 negative ones. It groups comedy and natural discourse closer
+together on one end and drama on the other.
 
 ``` r
 #positive features
@@ -1176,7 +1184,7 @@ d2_stick
 This dimension has much more promise to showcase those features that
 represent dramaticity. It is a smaller dimension made up of only 11
 positive features and 9 negative ones. Natural discourse is grouped on
-the positive side while Comedy and Drama are grouped on the negative
+the positive side while comedy and drama are grouped on the negative
 side. Already, this seems to suggest a dimension that is better dividing
 TV show discourse from Natural discourse.
 
@@ -1201,7 +1209,7 @@ dim2 |>
 
 **Vagueness and Informality:** Some of the positive features are
 repeated from dimension 1, suggesting that these are particularly potent
-features for creating an cline displaying natural-comedy-drama. These
+features for creating a cline displaying natural-comedy-drama. These
 include `contractions`, `negative analytics`, `demonstrative pronoun`,
 and `pronoun it`. All of these suggest that for the TV shows sampled,
 there is a specific and clear nature to the language compared with
@@ -1214,7 +1222,7 @@ follow the dialogue easily. `Demonstrative pronouns` and `pronoun it`
 have lower weights but generally suggest the same differences above.
 Both are ways of quickly referring to things throughout a conversation,
 representing high interactivity. However for TV shows, high use of these
-functions can come off as unclear or vague (Quaglio). Quaglio discusses
+functions can come off as unclear or vague (Bednarek). Quaglio discusses
 informality and vagueness as being features where comedy and natural
 discourse differ. For his comparison, he found the Friends was even
 *more* informal than natural discourse. However, we seem to have a more
@@ -1293,7 +1301,7 @@ narratives suggesting that drama and comedies utilize narratives far
 less than natural discourse.
 
 **Character Desires (and more):** A couple features appear to be quite
-multi-functional in their use. **Infinitives** are somewhat difficult to
+multi-functional in their use. `Infinitives` are somewhat difficult to
 place. Similar to `suasive verbs` in dimension 1, they have been linked
 to persuasive elements in text. However, if it were about persuasion, we
 would expect to see more examples of other elements that suggest
@@ -1354,7 +1362,7 @@ But another, more general way of putting them would be:
 **Dimension 2: TV Show - Natural Discourse**
 
 While this interpretation is not perfect, it lines up well with other
-literature. Quaglio examines 3 characteristics for which comedy is
+literature. Quaglio examines four characteristics for which comedy is
 distant from Natural discourse: “Vague language, Emotional language,
 Informal Language, and Narrative language.” While Quaglio is only
 looking at one comedy and no TV shows from the drama genre, informality,
@@ -1375,7 +1383,12 @@ these dimensions and to explore which particular features may best
 showcase dramaticity. Based on a review of previous literature, the
 factor weights, and with a general preference for dimension 2, three
 categories have been created to explain how dramaticity emerges from
-dimension 2.
+dimension 2. Because dramaticity is multi functional, it is more
+accurate to break up the features it presents as important to some
+extent. While these categories have different reasons for differing,
+they all contribute to dramaticity. Additionally, groupings like this
+are similar to qualitative groupings made by past literature, making it
+easier to mirror previous findings.
 
 Interactivity:
 
@@ -1397,9 +1410,12 @@ Narratives:
 
 - past tense
 
-- second person pronouns
+- second person pronouns \*
 
-- first person pronouns
+- first person pronouns \*
+
+- these features will not be analyzed in depth, but do contribute to the
+  overall category
 
 To explore these features, we will need a data frame created from
 `parsed` from which we can find particular patterns, get examples, and
@@ -1411,7 +1427,7 @@ not the Biber tagging. In order to get Biber counts, we will have to
 find how the features were counted and then search through `parsed_df`.
 
 We will also sometimes want to reproduce word counts in order to
-normalize features to see meaningful total that line up with graphing
+normalize features to see meaningful totals that line up with graphing
 `features`.
 
 Rough word counts:
@@ -1420,8 +1436,8 @@ Rough word counts:
 word_counts <- parsed_df |>
   #separate into our 3 groups
   mutate(group = case_when(str_detect(doc_id, "trn") ~ "natural",
-                            str_detect(doc_id, "comedy") ~ "comedy",
-                            str_detect(doc_id, "drama") ~ "drama")) |>
+                           str_detect(doc_id, "comedy") ~ "comedy",
+                           str_detect(doc_id, "drama") ~ "drama")) |>
   group_by(group) |>
   #get the total number of words for each group
   summarise(total_words = n(), .groups = "drop")
@@ -1449,7 +1465,7 @@ modal_pred <- features |>
   select(doc_id, f_54_modal_predictive) 
 
 modal_pred_graph <- modal_pred |>
-  #marge our 3 groups
+  #merge our 3 groups
   mutate(doc_id = case_when(str_detect(doc_id, "trn") ~ "natural",
                             str_detect(doc_id, "comedy") ~ "comedy",
                             str_detect(doc_id, "drama") ~ "drama")) 
@@ -1462,11 +1478,14 @@ ggplot(modal_pred_graph, aes(x = doc_id, y = f_54_modal_predictive, fill = doc_i
 
 ![](figures_graphs/unnamed-chunk-43-1.png)
 
-Predictive Modals were one of the most highly weighted positive features
-within Dimension 2. From the graph above, we can see why. While natural
-discourse still has quite a spread, there is not very much overlap
-between groups. So, natural discourse uses predictive modals at a very
-high rate compared with either other genre. Why is this the case?
+The above box plot is made up of the individual texts for each group.
+The score to the left is a normalized count of the feature in question.
+These will be used throughout the analysis. Predictive Modals were one
+of the most highly weighted positive features within Dimension 2. From
+the graph above, we can see why. While natural discourse still has quite
+a spread, there is not very much overlap between groups. So, natural
+discourse uses predictive modals at a very high rate compared with
+either other genre. Why is this the case?
 
 We can use our [dictionary list](biber_features.md) to get a list of the
 lemmas and tags used to find and measure predictive modals.
@@ -1608,7 +1627,9 @@ slightly higher overall. Why is this the case?
 In the natural discourse, we see a lot of assertions through predictive
 modals in persuasion.
 
-TRN KENDRA: Her mom **would** know. I’ll have Melanie call you.
+TRN
+
+KENDRA: Her mom **would** know. I’ll have Melanie call you.
 
 KITTY: Oh,
 
@@ -1616,7 +1637,7 @@ KENDRA: Her mom call you,
 
 KITTY: right, right, her mom **wouldn’t** lie
 
-For example, in trn 42, we see a family argument. On 514, Kendra, the
+For example, in trn 42, we see a family argument. On 724, Kendra, the
 daughter, argues that her friend’s mom would support her version of the
 story. This is in an attempt to convince her mom that she is telling the
 truth. In this way, it is often used as an argumentative style and one
@@ -1624,8 +1645,10 @@ that is apparently extremely common in natural discourse. One reason
 might be that it is a softening of arguments we do not see as frequently
 in TV.
 
-The Pitt SPEAKER 1: But you have to understand that **will** be the last
-test that we **would** do.
+The Pitt
+
+SPEAKER 1: But you have to understand that **will** be the last test
+that we **would** do.
 
 SPEAKER 2: If it comes back that there’s no blood flow to Nick’s brain,
 it **would** confirm beyond a shadow of a doubt that there’s been brain
@@ -1715,12 +1738,12 @@ clausal_coord <- parsed_df |>
          (
            #lead basically finds following values so we can compare to make sure they're still subjects
            lead(dep_rel == "nsubj") |
-           lead(dep_rel == "nsubj", 2) |
-           lead(dep_rel == "nsubj", 3)
+             lead(dep_rel == "nsubj", 2) |
+             lead(dep_rel == "nsubj", 3)
          )) |>
   mutate(group = case_when(str_detect(doc_id, "trn") ~ "natural",
-                            str_detect(doc_id, "comedy") ~ "comedy",
-                            str_detect(doc_id, "drama") ~ "drama")) 
+                           str_detect(doc_id, "comedy") ~ "comedy",
+                           str_detect(doc_id, "drama") ~ "drama")) 
 
 #normalized counts
 claus_count <- parsed_df |>
@@ -1730,12 +1753,12 @@ claus_count <- parsed_df |>
          dep_rel != "root",
          (
            lead(dep_rel == "nsubj") |
-           lead(dep_rel == "nsubj", 2) |
-           lead(dep_rel == "nsubj", 3)
+             lead(dep_rel == "nsubj", 2) |
+             lead(dep_rel == "nsubj", 3)
          )) |>
   mutate(group = case_when(str_detect(doc_id, "trn") ~ "natural",
-                            str_detect(doc_id, "comedy") ~ "comedy",
-                            str_detect(doc_id, "drama") ~ "drama")) |>
+                           str_detect(doc_id, "comedy") ~ "comedy",
+                           str_detect(doc_id, "drama") ~ "drama")) |>
   group_by(group) |>
   summarise(claus_count = n(), .groups = "drop")
 
@@ -1801,21 +1824,24 @@ since we are conditioned to expect more information from these
 coordinators. For natural discourse, these kinds of elaborations pop up
 all over.
 
-Its Always Sunny in Philadelphia: SPEAKER 1: My whole life, I thought I
-had shit for brains, mainly because my mom would stick a Tootsie Roll in
-my ear when I slept. **And** I would wake up and find it **and** I would
-think there was actually shit in my brains. Leaking out of your head at
-night? I think it’s because she loved me so much **and** she wanted to
-keep me at home, you know?
+Its Always Sunny in Philadelphia:
+
+SPEAKER 1: My whole life, I thought I had shit for brains, mainly
+because my mom would stick a Tootsie Roll in my ear when I slept.
+**And** I would wake up and find it **and** I would think there was
+actually shit in my brains. Leaking out of your head at night? I think
+it’s because she loved me so much **and** she wanted to keep me at home,
+you know?
 
 \[Charlie\] Sure, yeah.
 
 SPEAKER 1: And then I wised up **and** I caught on to her love ruse,
 **and** I realized that I probably did have some kind of disorder.”
 
-The White Lotus: SPEAKER 1: The room is– is beautiful, **and** we have
-this ocean view, **and** we face west, so we get these incredible
-sunsets.
+The White Lotus:
+
+SPEAKER 1: The room is– is beautiful, **and** we have this ocean view,
+**and** we face west, so we get these incredible sunsets.
 
 SPEAKER 2: Yeah.
 
@@ -1866,23 +1892,23 @@ in the corpus.
 wh_questions <- parsed_df |>
   group_by(doc_id) |>
   filter(str_detect(xpos, "^W") == T,
-       upos != "DET" & lead(dep_rel == "aux"),
-      (lag(upos == "PUNCT", default = T) |
-          lag(upos == "PUNCT", 2, default = T))) |>
+         upos != "DET" & lead(dep_rel == "aux"),
+         (lag(upos == "PUNCT", default = T) |
+            lag(upos == "PUNCT", 2, default = T))) |>
   mutate(group = case_when(str_detect(doc_id, "trn") ~ "natural",
-                            str_detect(doc_id, "comedy") ~ "comedy",
-                            str_detect(doc_id, "drama") ~ "drama")) 
+                           str_detect(doc_id, "comedy") ~ "comedy",
+                           str_detect(doc_id, "drama") ~ "drama")) 
 
 
 wh_count <- parsed_df |>
   group_by(doc_id) |>
   filter(str_detect(xpos, "^W") == T,
-       upos != "DET" & lead(dep_rel == "aux"),
-      (lag(upos == "PUNCT", default = T) |
-          lag(upos == "PUNCT", 2, default = T))) |>
+         upos != "DET" & lead(dep_rel == "aux"),
+         (lag(upos == "PUNCT", default = T) |
+            lag(upos == "PUNCT", 2, default = T))) |>
   mutate(group = case_when(str_detect(doc_id, "trn") ~ "natural",
-                            str_detect(doc_id, "comedy") ~ "comedy",
-                            str_detect(doc_id, "drama") ~ "drama")) |>
+                           str_detect(doc_id, "comedy") ~ "comedy",
+                           str_detect(doc_id, "drama") ~ "drama")) |>
   group_by(group) |>
   summarise(wh_count = n(), .groups = "drop")
 
@@ -1930,10 +1956,12 @@ In the natural discourse below, Nick is a judo instructor. He is trying
 to teach his students a new throw. His question at the end is
 rhetorical, and likely meant to encourage the student to try the throw.
 
-Natural: NICK: Now I’m gonna be a sucker, and watch your feet. This- Now
-you’re just walking in on me man, you have- you have no outer winding
-pull here. Jerk me to you. Hoo, there we go, I’m on my tiptoes, what are
-you waiting for.
+Natural:
+
+NICK: Now I’m gonna be a sucker, and watch your feet. This- Now you’re
+just walking in on me man, you have- you have no outer winding pull
+here. Jerk me to you. Hoo, there we go, I’m on my tiptoes, what are you
+waiting for.
 
 In the discourse below, Horace and Kimmie are having an argument about
 the status of their relationship. Almost immediately after Kimmie storms
@@ -1943,8 +1971,9 @@ emotion/opinion” (Kimmie’s line shows that she is confused and upset by
 Horace’s aloofness) and to progress the narrative in an exciting way
 (Angel’s immediate interest in what Kimmie was doing) (Bednarek, 2014a).
 
-Beauty in Black: KIMMIE: Look… \[scoffs\] **What**… what the hell am I
-missing here?
+Beauty in Black:
+
+KIMMIE: Look… \[scoffs\] **What**… what the hell am I missing here?
 
 HORACE: Kimmie.
 
@@ -2005,8 +2034,8 @@ first_count <- parsed_df |>
   filter(str_detect(xpos, "PRP"),
          str_detect(lemma, "\\b(I|i|Me|me|Us|us|My|my|We|we|Our|our|Myself|myself|Ourselves|ourselves)\\b")) |>
   group_by(group) |>
-    summarise(first_count = n(), .groups = "drop")
-  
+  summarise(first_count = n(), .groups = "drop")
+
 first_count <- first_count |>
   left_join(word_counts, by = "group") |>
   mutate(normalized = (first_count / total_words) * 1000)
@@ -2051,15 +2080,17 @@ couple discussing their lives and their relationship during an
 apocalypse.
 
 This scene depicts the characters trying to grapple with what their
-lives are going to be like. Bill asks a rhetorical question in 883 as he
-believes there is no reason for them to have dinner parties. Frank
+lives are going to be like. Bill asks a rhetorical question in 1093 as
+he believes there is no reason for them to have dinner parties. Frank
 replies, redefining his expectation of their life as having friends in
-887 and expands on his views in 891. Finally Bill counters again, saying
-their lives cannot be that way in 892 and 894. Ultimately, the pronoun
-‘we’ has come to represent their life in a natural, engaging way for the
-audience.
+1098 and expands on his views in 1102 Finally Bill counters again,
+saying their lives cannot be that way in 1104 and 1106 Ultimately, the
+pronoun ‘we’ has come to represent their life in a natural, engaging way
+for the audience.
 
-The Last of Us BILL: Are-are **we** hosting formal garden parties now?
+The Last of Us:
+
+BILL: Are-are **we** hosting formal garden parties now?
 
 FRANK: No.
 
@@ -2075,7 +2106,9 @@ BILL: **We** don’t have friends, Frank.
 BILL: **We** will never have friends because there are no friends to be
 had.
 
-Adults: ANTON: No, you let him pee through your legs?
+Adults:
+
+ANTON: No, you let him pee through your legs?
 
 ISSA: All the time.
 
@@ -2093,7 +2126,9 @@ To be clear, natural discourse still uses lots of personal pronouns.
 However, they appear to be more intermittent and to be used in more
 practical ways like discussing plans for the group, such as below.
 
-Natural: SPEAKER 1: Are we going to that?
+Natural:
+
+SPEAKER 1: Are we going to that?
 
 SPEAKER 2: Yes.
 
@@ -2145,8 +2180,8 @@ first_count <- parsed_df |>
   filter(str_detect(xpos, "^(TO)$"), !is.na(lemma)) |>
   select(c(doc_id, sentence_id, sentence, token, lemma, upos, feats, group)) |>
   group_by(group) |>
-    summarise(first_count = n(), .groups = "drop")
-  
+  summarise(first_count = n(), .groups = "drop")
+
 first_count <- first_count |>
   left_join(word_counts, by = "group") |>
   mutate(normalized = (first_count / total_words) * 1000)
@@ -2255,9 +2290,9 @@ inf_005_ted_percy <- infin |>
 
 Above we have the counts, followed by the most common word after an
 infinitive, followed by the most common word before an infinitive. Note
-that these do note account for forms like ‘gotta’ or ‘wanna’. Also, have
-to would definitely be worth exploring in the future as it seems quite a
-bit less common in TV show discourse.
+that these do not account for forms like ‘gotta’ or ‘wanna’. Also, ‘have
+to’ would definitely be worth exploring in the future as it seems quite
+a bit less common in TV show discourse.
 
 Looking at the normalized column for the first table, we see the same
 trend as the graph above. When looking at the most common word before
@@ -2288,13 +2323,14 @@ inf_005_ted_percy |>
     3 trn_005                                   2
 
 Infinitives are being used in the drama below in many ways, but in
-Percy’s final line on 1024, we see an expression of desire. Percy is
+Percy’s final line on 1039, we see an expression of desire. Percy is
 expressing that he wants a say in what is going on in the group. This
 kind of direct expression of desire is common in drama as it is yet
 another tool for expressing character desires.
 
-Percy Jackson: PERCY: I don’t think you should just get **to** decide we
-don’t vote.
+Percy Jackson:
+
+PERCY: I don’t think you should just get **to** decide we don’t vote.
 
 ANABETH: I’m sorry **to** hear that.
 
@@ -2306,15 +2342,18 @@ their desires. This clear statement is a reminder to the viewers of what
 is happening in the narrative, a way to better understand the characters
 internal emotional state, and helps create humor.
 
-Ted: Oh, hey, can we stop by the video store? I want **to** rent a
-movie.
+Ted:
+
+Oh, hey, can we stop by the video store? I want **to** rent a movie.
 
 You just saw a movie.
 
 Yeah, I know. And now, we got dinosaur fever. We want **to** see more
 movies with dinosaurs.
 
-Natural: SPEAKER 1: I could read you some.
+Natural:
+
+SPEAKER 1: I could read you some.
 
 SPEAKER 2: No.
 
@@ -2435,7 +2474,7 @@ past_third_pers <- parsed_df |>
          !is.na(lemma),
          (lag(xpos == "PRP") & lag(str_detect(lemma, "(she|he|they|her|him|them|his|their|himself|herself|themselves)"))) |
            lead(xpos == "PRP") & lead(str_detect(lemma, "(she|he|they|her|him|them|his|their|himself|herself|themselves)"))
-         ) |>
+  ) |>
   select(c(doc_id, sentence_id, sentence, token, lemma, upos, feats, group))
 
 #count of sentences with past tense and a third person pronoun
@@ -2465,7 +2504,7 @@ convenient to look at these features side by side because past tense and
 third person pronouns are strong indicators of narratives in stories.
 Since these have been shown by Quaglio to be one of the differences
 between TV show discourse and natural discourse, it is worth taking a
-close look at. There is a massive disparity here.
+close look at. There is a clear disparity here.
 
 Below we see a mini-narrative from the natural discourse. The woman is
 sharing a story about when a boy names Willy tried to eat raw tamales.
@@ -2475,17 +2514,21 @@ Willy in the story, but neither of these characters are brought up again
 in the conversation. While the story is tangentially related to their
 task, it is not clearly related to anything they were talking about.
 
-Natural: SPEAKER: Tina always makes some tamales? And when Willy was a
-little boy, **he saw** that, **she had** a lot of tamales already. Uh,
-in the shop, and and in the meat and everything? And **he got** some
-and, went out the house? And **they were** not cook.
+Natural:
+
+SPEAKER: Tina always makes some tamales? And when Willy was a little
+boy, **he saw** that, **she had** a lot of tamales already. Uh, in the
+shop, and and in the meat and everything? And **he got** some and, went
+out the house? And **they were** not cook.
 
 Our drama example is not a story at all. This episode of Lucifer
 contained no clear narratives. Instead, it had some short sentences like
 the one below that more served as plot reminders than anything else.
 
-Lucifer: SPEAKER: Everyone thought **he died** of a heart attack, but
-Ella figured out he was murdered.
+Lucifer:
+
+SPEAKER: Everyone thought **he died** of a heart attack, but Ella
+figured out he was murdered.
 
 And lastly, the comedy example does feature a narrative. However, it is
 worth noting that the story about the speaker’s past. Related to our
@@ -2495,10 +2538,12 @@ when narratives do occur, they are connected to Kozloff’s notion of
 TV shows, when narratives do occur they need to be related to directly
 to the characters.
 
-Scrubs: SPEAKER: Like my dad, when **he told** me my dog, Puddles, had
-been “discovered” and was moving to Hollywood. I watched 88 dog films
-over the course of 13 years till one day my dad finally admitted that
-Puddles had to be put to sleep when **he bit** our neighbor.
+Scrubs:
+
+SPEAKER: Like my dad, when **he told** me my dog, Puddles, had been
+“discovered” and was moving to Hollywood. I watched 88 dog films over
+the course of 13 years till one day my dad finally admitted that Puddles
+had to be put to sleep when **he bit** our neighbor.
 
 Drama and comedy do not have as many of these continued narratives.
 Quaglio’s idea of discourse immediacy again comes into play (p. 132). In

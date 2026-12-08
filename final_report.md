@@ -10,7 +10,7 @@ Dramticity in this study refers specifically to the quality in a discourse which
 This study operates under the idea that dramaticity is an underlying dimension of register variation which can be explained by the co-occurence and inverse co-occurence of linguistic features (Biber).
 It also operates under the assumption that on average, a dialogue created for TV will rank higher in dramaticity. 
 Under these assumptions, it should be possible to discover specific linguistic features that predict dramatcity by comparing natural and TV show discourses. 
-Note that features is used here in a wide sense, as any quantifiable feature.
+Note that features is used here in a wide sense, as any quantifiable linguistic feature.
 So long as the feature is theoretically motivated in some way, it could be included on the list of features. 
 
 
@@ -37,12 +37,14 @@ For more information on how a factor analysis works and on the decisions made fo
 
 Three group were created in order to complete the multidimensional analysis. 
 Text was extracted from these sources in order to count the relevant linguistic features. 
-The Santa Barbara Corpus of Spoke American English, which is made up of 60 conversations of individuals across the US, was used for the natural group.
+The Santa Barbara Corpus of Spoke American English, which is made up of 60 recordings and transcriptions of individuals across the US, was used for the natural group.
 The corpus contains roughly 249,000 words.
 This corpus was selected for its wide range of US dialect representation as well as diverse situations (formal, informal, planned, spontaneous).
+
 Next, the comedy and drama groups were created by web scraping transcripts from the website Scraps from the Loft.
 This website is an online magazine featuring articles centered on various media entertainment (movies, TV, books, etc).
-The website does not specify how the transcripts were produced, but one transcript was reviewed and was extremely accurate.
+In the TV shows section, it contains 3,264 completed episode transcripts from 315 different series.
+The website does not specify how the transcripts were produced, but one transcript was reviewed and was found to be quite accurate.
 Using criteria found in the [project plan](project_plan.md), 28 comedy TV shows (roughly 198,000 words) and 32 drama TV shows (roughly 147,000 words) were selected.
 The third available episode was selected from each TV show (not always the first season as first seasons were not always included).
 
@@ -57,18 +59,22 @@ Finally, I completed two general linear models to see how well group membership 
 The dependent variable was factor scores and the independent variable was the group (comedy/drama/natural).
 This will help us understand how well the dimensions actually demonstrate differences between groups versus between individual texts.
 
-## Results
+## Results and Discussion
 
-![Stick plot of Dimension 1 mean scores](figures_graphs/unnamed-chunk-23-1.png)
+![Stick plot of Dimension 1 mean scores](figures_graphs/unnamed-chunk-24-1.png)
+Multiple R-squared = 0.02187; F-statistic = 1.308; p-value >.05
 
-The above stick plot displays the mean scores for each group along dimension 1.
+The above stick plot displays the factor scores for each group along dimension 1 centered around 0.
 Based on the features which made up dimension 1, the underlying dimension which it is measuring can be described as **Plot/content heavy - Plot/content light**.
+This dimension is quite similar to Biber's first dimension which marks high information density and low interactivty compared with low information density and high interactivity. 
 The scores for each group on this dimension are not significantly different (p>.05) and account for a very small amount of the variance between the groups (multiple R-squared = .02).
 
-![Stick plot of Dimension 2 mean scores](figures_graphs/unnamed-chunk-23-2.png)
+![Stick plot of Dimension 2 mean scores](figures_graphs/unnamed-chunk-24-2.png)
+Multiple R-squared = 0.8193; F-statistic = 265.3; p-value < .001
 
-Dimension 2, in contrast, is best described as **natural - TV show discourse**. 
-Dimension 2 was also found to be an extremely significant determiner for group factor scores (p<.001) and to account for a large amount of the variance (multiple R-squared = .81).
+Dimension 2, in contrast, is best described as **informal/vague with narratives to formal/clear and discourse immediate**. 
+I have argued in the analysis that, based on previous work with TV show discourse compared to natural discourse this essentially represents **natural discourse to TV show discourse**.
+Dimension 2 was found to have a much clearer relationship between group category and factor scores (p<.001) and to account for a large amount of the variance (multiple R-squared = .81).
 Based on these underlying definitions as well as the results of the linear regression, it was decided to focus entirely on dimension 2 for the rest of the analysis.
 This decision is also justified by the fact that dimension 2 better fits our assumption that TV shows in general will include greater dramaticity than natural discourse.
 Therefore, the answer to RQ1 is simply all of the features present in dimension 2, seen below. 
@@ -91,6 +97,10 @@ Upon analyzing each feature from dimension 2, three categories were created to b
 These categories were formulated by considering past literature and our definition of dramaticity. 
 Each of category has multiple features associated with it. 
 While a feature on its own may not necessarily suggest dramaticity, their co-occurrence in dimension 2 strengthens the idea that they are underlyingly determining differences in register. 
+These categories have been included for two reasons.
+First, dramaticity shifts for a number of reasons.
+By including these categories, we are able to explore those reasons somewhat independently (although they ultimately work in tandem)
+Second, previous research frequently uses such groups rather than individual features, so it will be easier to make comparisons with past studies. 
 
 The rest of the analysis will consider each of the features within these groups as they relate to dramaticity in order to answer RQ2.
 Throughout this exploration, RQ3 will also be considered. 
@@ -98,10 +108,16 @@ For specific excerpts and examples of the features described, see the Analysis s
 
 ### Interactivity
 
+Interactivity is associated with spoken discourse rather than written discourse.
+What we are considering here is the degree and nature of the interactivity.
+Interactivity was an important motivation for defining dimensions 1 and 2.
+It is not only a key category discussed by other researchers in dramaticity-related studies (Quaglio, Bednarek, Al-Surmi), but also for register comparisons of English texts at large (Biber).
+
 #### Predictive Modals
 
 ![Predictive Modal Counts by Group](figures_graphs/unnamed-chunk-42-1.png)
 
+Note that the above box plot (and those below) displays the counts for each text within the three groups. 
 Predictive Modals, which are modals like those seen in the graph below, are significantly more common in the natural group. 
 While modals have been considered by other authors, predictive modals have never been discussed to my knowledge.
 
@@ -111,26 +127,29 @@ In looking at a count of the most common predictive modals, we can see that both
 It seems that these modals are used more often in our natural group as an argumentative strategy. 
 'Would' and 'will are often used to make assertions.
 This suggests that the manner of interaction when it comes to arguments is being represented differently in TV show discourse.
-Through a more thorough analysis, a firm answer could be discerned. 
-It is possible that TV shows prefer more explicit methods of assertion making, perhaps choosing to omit modals all together.
-In any case, there does not seem to be much difference for this feature between the drama and comedy genres. 
+Through a lengthy micro analysis, a firm answer could be discerned. 
+It is possible that TV shows prefer more explicit methods of assertion making and argumentation, perhaps choosing to omit modals all together.
+This could make arguments in TV clearer for the audience.
+There does not seem to be much difference for this feature between the drama and comedy genres. 
 
 #### Clausal Coordination
 
 ![Clausal Coordination Counts by Group](figures_graphs/unnamed-chunk-46-1.png)
 
 Clausal coordination is also more common in the natural group.
-This form has also not been considered much in previous literature.
+This form has not been considered much in previous literature.
 
 ![Lemma Counts by Sampled Group](figures_graphs/unnamed-chunk-48-1.png)
 
 Within our sampled transcripts, we see that 'and' and 'but' are the most common joiners of for clausal coordination.
 This feature has been found to suggest a more interactive discourse (Biber, 106).
+If that is the case, these higher rates suggest that TV discourses may often be less interactive.
+Though more likely, we are simply seeing
 There is not a noticeable difference between drama and comedy in terms of clausal coordination counts.
 
 #### Summary 
 
-While TV show discourse has been found to be *more* interactive than natural discourse in the past, our findings suggest that it may depend on the manner of interaction (Quaglio 2009).
+While TV show discourse has been found to be *more* interactive than natural discourse in the past, our findings suggest that it may depend on the manner of interaction and the particular strategies involved (Quaglio 2009).
 Natural discourse utilizes specific strategies that TV show discourse may opt out of in order to heighten the excitement of a dialogue or make the information more clear (Quaglio 2009; Bednarek 2018)
 
 ## Character Focus and Emotional Revelation
@@ -192,6 +211,25 @@ In natural conversations, based on observations of the present corpus, participa
 
 ## Conclusion
 
+### Limitations
+
+The documents used for the present study, particularly the TV show transcripts, were not selected as carefully as they should have been.
+Only one transcript was checked for accuracy and the genres were taken from wikipedia sites which may be unreliable.
+And, while a broad range of circumstances was in part desired, some of these inclusions may have created outliers which obfuscated the dramaticity results.
+Additionally, there was not a sufficient number of text samples for a proper MDA (Biber recommends five times more texts than features).
+All of these problems could be fixed relatively easily within the same pipeline given more time to carefully review the documents.
+
+### Future Directions
+
+There are a number of promising future directions for the present study.
+Perhaps the most promising is an expansion of the feature list, for which the present study took a restricted, exploratory approach. 
+Previous literature has included features such as expletives, specific literary features (metaphor, pun), and semi modals to name a few.
+Some would be easier to implement into the current pipeline than others, but with dictionaries and code most of these should be identifiable with some level of accuracy. 
+In addition, including more groups among both TV shows and natural discourse could help us understand the boundaries of dramaticity.
+For example, if we created one group of natural discourses of speakers familiar with on another and another group where the speakers are not familiar with one another, this may lead to some imporant findings. 
+
+### Final Thoughts
+
 While dramaticity is a nebulous characterization, a consideration of concrete features has helped to ground it somewhat.
 TV shows and natural language have different functional purposes, so it makes sense that TV show discourse sounds quite different (Kozloff 2000; Bednarek 2018).
 What these differences are, exactly, can be described along a continuum of co-occuring features. 
@@ -200,7 +238,6 @@ However, it is much more of a challenge to explain which of these features actua
 Many findings in this analysis echo previous understandings.
 These features, given that they have been repeatedly found to be significant, should not be ignored.
 But some new findings from this analysis, namely predictive modals, warrent a deeper look. 
-
 
 ## Reflection
 

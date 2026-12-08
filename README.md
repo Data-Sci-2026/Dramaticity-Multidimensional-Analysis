@@ -15,8 +15,8 @@ These files can be found on the website linked, but they are also included in th
 Second, the website [Scraps from the Loft](https://scrapsfromtheloft.com/tv-series-transcripts/) is used to represent TV show dialogue. 
 Since the second data source is from a website, it will require web scraping code using `rvest` which is described in the [Scraps from the Loft pipeline](scraps_from_loft_pipeline.qmd).
 Note that neither of these sources allow sharing of transformed data. 
-Therefore, to replicate this repository it will be necessary to recreate any many of the data frames on the local computer. 
-The pipelines, however, lay out the exact process for doing so.
+Therefore, to replicate this repository it will be necessary to recreate any many of the data frames on the local repository. 
+The pipelines lay out the exact process for doing so.
 
 Du Bois, John W., Wallace L. Chafe, Charles Meyer, Sandra A. Thompson, Robert Englebretson, and Nii Martey. 2000-2005. Santa Barbara corpus of spoken American English, Parts 1-4. Philadelphia: Linguistic Data Consortium.
 

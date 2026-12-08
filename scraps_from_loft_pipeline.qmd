@@ -24,7 +24,7 @@ This document is a place for the pipeline to create the Scraps from the Loft dat
 
 ## Reading in the Data
 
-The code below shows how to do this with `html` filling in for a link to the page with the transcript. For the purposes of this document, we can look at the test page I used, the Adults Episode 4 transcript. Note that the polite package has not been incorporated yet since this is only one file. For loading multiple files, be sure to be polite (shown below)!
+The code below shows how to do this with `html` filling in for a link to the page with the transcript. For the purposes of this document we can look at the test page I used, the Adults Episode 4 transcript. Note that the polite package has not been incorporated yet since this is only one file. For loading multiple files, be sure to be polite (shown below)!
 
 ```{r}
 html <- "https://scrapsfromtheloft.com/tv-series/adults-s01e04-house-rules-transcript/"
@@ -64,20 +64,20 @@ Below is the clean function we use to remove extraneous symbols and words that a
 
 ```{r}
 #defines a function for cleaning each string in our df
-  clean <- function(string) {
- string |>
-  #remove a [ followed by any number of any characters and then a ]
-  str_replace_all("\\[.*?\\]", "") |>
-  #removes a ♪ followed by any number of characters followed by ♪
-  str_replace_all("♪[^♪]*♪", "") |>
-  #removes a ( followed by any number of characters followed by )
-  str_replace_all("\\([^)]*\\)", "") |>
-  #removes all remaining music notes
-  str_remove_all("♪") |>
-  #removes all *** that might've snuck in
-  str_remove_all("\\*") |>
-  #removes capital letter words (with periods and apostrophe's inside for words like R.J. and BELINDA'S) that begin a line and are followed by a colon!
-  str_replace("^[A-Z\\.’]+( [A-Z\\.]+)? ?[1-9]?:", "")
+clean <- function(string) {
+  string |>
+    #remove a [ followed by any number of any characters and then a ]
+    str_remove_all("\\[.*?\\]") |>
+    #removes a ♪ followed by any number of characters followed by ♪
+    str_remove_all("♪[^♪]*♪") |>
+    #removes a ( followed by any number of characters followed by )
+    str_remove_all("\\([^)]*\\)") |>
+    #removes all remaining music notes
+    str_remove_all("♪") |>
+    #removes all *** that might've snuck in
+    str_remove_all("\\*") |>
+    #removes capital letter words (with periods and apostrophe's inside for words like R.J. and BELINDA'S) that begin a line and are followed by a colon!
+    str_remove("^[A-Z\\.’]+( [A-Z\\.]+)? ?[1-9]?:")
 }
 ```
 
@@ -90,12 +90,12 @@ The polite function has been incorporated in the code below.
 get_clean_script <- function(url) {
   
   #reads in the website POLITELY
-  #let's the website know we're taking
+  #lets the website know we're taking
   session <- bow(url)
   #takes slowly
   html <- polite::scrape(session)
-
-            #removes the first part of the html link which is identical across transcripts
+  
+  #removes the first part of the html link which is identical across transcripts
   series <- str_remove(url, "https://scrapsfromtheloft.com/tv-series/") |>
     #replaces -s followed by a digit followed by any number of characters and then a - with a single -
     str_replace("-s\\d.+-", "-") |>
@@ -105,34 +105,34 @@ get_clean_script <- function(url) {
     str_replace_all("-", "_")
   
   show_script <- html |>
-  #find all elements on the web page that are actually dialogue
-  html_elements(".single-content p") |>
-  #turn those elements into only text
-  html_text2()
+    #find all elements on the web page that are actually dialogue
+    html_elements(".single-content p") |>
+    #turn those elements into only text
+    html_text2()
   
   #turn our character vector into a df
   show_df <- data.frame(show_script) 
   
   show_df <- show_df |>
-  #removes the first four rows which are not actually dialogue from the show
-  slice(-(1:4))
+    #removes the first four rows which are not actually dialogue from the show
+    slice(-(1:4))
   
   #defines a function for cleaning each string in our df
   clean <- function(string) {
- string |>
-  #remove a [ followed by any number of any characters and then a ]
-  str_replace_all("\\[.*?\\]", "") |>
-  #removes a ♪ followed by any number of characters followed by ♪
-  str_replace_all("♪[^♪]*♪", "") |>
-  #removes a ( followed by any number of characters followed by )
-  str_replace_all("\\([^)]*\\)", "") |>
-  #removes all remaining music notes
-  str_remove_all("♪") |>
-  #removes all *** that might've snuck in
-  str_remove_all("\\*") |>
-  #removes capital letter words (with periods and apostrophe's inside for words like R.J. and BELINDA'S) that begin a line and are followed by a colon!
-  str_replace("^[A-Z\\.’]+( [A-Z\\.]+)? ?[1-9]?:", "")
-}
+    string |>
+      #remove a [ followed by any number of any characters and then a ]
+      str_remove_all("\\[.*?\\]") |>
+      #removes a ♪ followed by any number of characters followed by ♪
+      str_remove_all("♪[^♪]*♪") |>
+      #removes a ( followed by any number of characters followed by )
+      str_remove_all("\\([^)]*\\)") |>
+      #removes all remaining music notes
+      str_remove_all("♪") |>
+      #removes all *** that might've snuck in
+      str_remove_all("\\*") |>
+      #removes capital letter words (with periods and apostrophe's inside for words like R.J. and BELINDA'S) that begin a line and are followed by a colon!
+      str_remove("^[A-Z\\.’]+( [A-Z\\.]+)? ?[1-9]?:")
+  }
   
   show_df <- show_df |>
     mutate(show_script = 
@@ -145,19 +145,19 @@ get_clean_script <- function(url) {
     mutate(show_script = replace_when(show_script, str_detect(show_script, "S\\d\\dE\\d\\d") ~ "")) |>
     #removes lines with no text
     filter(!show_script == '') 
-
-  show_df <- show_df |>
-  #returns a single cell data frame of all of the dialogue combined with spaces
-  summarize(show_script = str_flatten(show_script, " "))
   
   show_df <- show_df |>
-  mutate(id = series,
-         #adds a new column that gives the id based on the series
-         .before = "show_script") |>
-  #renames to clean_words so we can rbind this thing with the santa barbara df eventually making one big df!!!
-  rename("clean_words" = show_script)
-
-show_df
+    #returns a single cell data frame of all of the dialogue combined with spaces
+    summarize(show_script = str_flatten(show_script, " "))
+  
+  show_df <- show_df |>
+    mutate(id = series,
+           #adds a new column that gives the id based on the series
+           .before = "show_script") |>
+    #renames to clean_words so we can rbind this thing with the santa barbara df eventually making one big df!!!
+    rename("clean_words" = show_script)
+  
+  show_df
 }
 ```
 

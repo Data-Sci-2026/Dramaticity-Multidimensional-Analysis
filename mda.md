@@ -24,15 +24,15 @@ Once a factor is identified, it can then be defined as a dimension.
 #### Factor Loadings
 
 Factor loadings are the scores of particular features within a factor.
-These are determined by counting the number of occurrences for many features and finding the shared variance between them.
-The size of the loading is equivalent to the size of correlation with other positive features, telling us how much these features occur together.
+These are determined by counting the number of occurrences for the feature list, normalizing those counts (per 1000 words), and finding the shared variance between all of them.
+The size of the positive loading is equivalent to the size of correlation with other positive features, telling us how much these features occur together.
 Therefore feature loadings close to 1 indicate a high presence in the factor and will frequently occur with other positive features while loadings close to -1 indicate inverse co-occurrence with positive features (p. 80).
 
 ### Creating a Features List
 
 For the present study, we are comparing two texts which should be relatively similar in terms of linguistic features.
 TV show transcripts are meant to simulate real conversations.
-They are both spoken language (as opposed to written) and they are both less likely to be particularly formal. 
+TV show and natural discourses are both in the register of spoken language (as opposed to written) and they are both less likely to be particularly formal (overall). 
 However, there are significant differences between these two types of dialogue. 
 For the present MDA, the difference focused on is dramaticity. 
 In order to accomplish this, we need to decide on a list of linguistic features that might influence how 'dramatic' a text sounds. 
@@ -45,8 +45,8 @@ A principal factor analysis goes through all of the factors and finds the larges
 A scree plot is a useful tool for visualizing this distribution. 
 The plot displays eigenvalues, which are "indices of the amount of variance accounted for by each factor." (p. 82)
 Basically, we want to create an ideal grouping of feature weights such that the most informative dimensions can be realized.
-In creating too many dimensions (including 'scree'), we risk creating 'worthless' dimensions that do not say anything about the underlying texts.
-But Biber recommends a larger factor set if deciding between a smaller and larger set (p. 84). 
+In creating too many dimensions (including 'scree'), we risk creating 'poor' dimensions that do not say much about the underlying texts.
+Biber recommends a larger factor set if deciding between a smaller and larger set (p. 84). 
 Once the factors are decided, factor rotation is performed. 
 The packages used in this analysis automatically use a 'promax' rotation, which is recommended when working with texts. 
 Rotation simplifies the features present in a factor making each factor easier to interpret. 
@@ -59,6 +59,7 @@ As Biber says, "any interpretations need to be verified and refined by analysis 
 To that end, looking at both graphical displays *and* the samples of the features in question can be used to get a better grasp of the dimensions. 
 The point of the dimension is that there is some underlying difference between the texts (p. 91). 
 The trick is justifying these differences. 
+For the present study, this is completed in the [Dramaticity pipeline](dramaticity_pipeline.md).
 Once that is done, micro analyses of the texts involved can help to further understand the dimension.
 
 #### References

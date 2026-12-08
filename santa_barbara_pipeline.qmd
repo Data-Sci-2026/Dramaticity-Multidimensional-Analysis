@@ -80,7 +80,7 @@ new_files <- files |>
   map(clean_files)
 ```
 
-Once this has been done, `new_files` is a list of the full documents. Now, we need to store all of them back onto file paths. First, though, we need a new folder. We do not want to overwrite the old files since we might want to use them later on. Instead, we can use the same file names but store them in a distinct place. 
+Once this has been done, `new_files` is a list of the full documents. Now, we need to store all of them back onto file paths. First, though, we need a new folder. We do not want to overwrite the old files since we might want to use them later on. Instead, we can use the same file names but store them in a distinct place. These altered files will be added to a private folder because we have now made an alteration to the documents making them unable to be shared.  
 
 This code creates a private folder if there is no such folder already.
 
@@ -192,10 +192,7 @@ Next, the new texts each have to be added to a data frame.
 ```{r}
 #turns line into df
 trn_df <- data.frame(clean_words)
-
-trn_df
 ```
-
 
 ## Making the id column
 
@@ -209,8 +206,6 @@ trn_df <- trn_df |>
   mutate(id = str_flatten(c("trn", trn), "_"),
 #creates a full name for each doc as trn_###
          .before = "clean_words")
-
-trn_df
 ```
 
 
