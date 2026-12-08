@@ -4,15 +4,17 @@
 
 Dialogue created for entertainment, while (usually) meant to sound natural, often takes on an unnatural quality. 
 A number of researchers have examined the differences between natural discourse and TV show discourse (Bednarek, Kozloff, Quaglio).
-The present study attempts to expand on previous research by identifying the differences which could explain unnatural quality of the variation. 
+The present study attempts to expand on previous research in identifying the dimensions. 
 The term dramaticity has been selected for describing that dimension. 
-Dramticity in this study refers specifically to the quality in text which, when present to a great extent, can make a text seem more dramatic, stilted, or contrived.
+Dramticity in this study refers specifically to the quality in a discourse which, when present to a great extent, can make said discourse seem more dramatic, stilted, or contrived.
 This study operates under the idea that dramaticity is an underlying dimension of register variation which can be explained by the co-occurence and inverse co-occurence of linguistic features (Biber).
 It also operates under the assumption that on average, a dialogue created for TV will rank higher in dramaticity. 
-Under these assumptions, it should be possible to compare natural and TV show 
+Under these assumptions, it should be possible to discover specific linguistic features that predict dramatcity by comparing natural and TV show discourses. 
+Note that features is used here in a wide sense, as any quantifiable feature.
+So long as the feature is theoretically motivated in some way, it could be included on the list of features. 
 
-The rest of the study is devoted to discovering what these features are and considering how they explain dramaticity differences between TV discourse and natural discourse.
 
+The rest of the study is devoted to uncovering the relevant features are and considering how they explain dramaticity differences between TV discourse and natural discourse.
 The following research questions were used to guide this study:
 
 - RQ1: What are the linguistic features that co-vary to distinguish natural discourse from TV show discourse?    
@@ -22,29 +24,40 @@ The following research questions were used to guide this study:
 - RQ3: How do the genres of comedy and drama differ in terms of these markers?
 
 In answering these research questions, I hope to gain some new understanding of the differences between natural language and TV show discourse.
-
+It is possible that dramaticity is an important dimension of variation in spoken discourse. 
+Gaining insights into the features that co-occur within dramaticity can help us understand how script writers intentionally or unintentionally create dialogues.
+From a discourse perspective, it could also lead to insights into strategies used in natural discourse that are outside our awareness or differently motivated when compared with pre-written dialogues. 
+ 
 ## Method
 
 Multidimensional analysis is a type of factor analysis. 
-This study uses Biber's 1988 study of register as a framework, including borrowing Biber's 67 linguistic features. 
-For more information on how a factor analysis works, see the [MDA document](mda.md).
+Factor analysis groups co-occurring and inversely co-occurring variables (words) to characterize underlying dimensions (i.e. formal to informal) of data (text).
+This study uses Biber's 1988 study of register as a framework, including using Biber's 67 linguistic features. 
+For more information on how a factor analysis works and on the decisions made for this project related to factor analysis, see the [MDA document](mda.md).
 
 Three group were created in order to complete the multidimensional analysis. 
-For each source, only the text was used from the document.
-First, the natural group came from the Santa Barbara Corpus of Spoke American English, which is made up of 60 conversations of individuals across the US.
-Next, comedy and drama groups were created by web scraping transcripts from the website Scraps from the Loft.
+Text was extracted from these sources in order to count the relevant linguistic features. 
+The Santa Barbara Corpus of Spoke American English, which is made up of 60 conversations of individuals across the US, was used for the natural group.
+The corpus contains roughly 249,000 words.
+This corpus was selected for its wide range of US dialect representation as well as diverse situations (formal, informal, planned, spontaneous).
+Next, the comedy and drama groups were created by web scraping transcripts from the website Scraps from the Loft.
 This website is an online magazine featuring articles centered on various media entertainment (movies, TV, books, etc).
-Using criteria found in the [project plan](project_plan.md), 28 comedy TV shows and 32 drama TV shows were selected.
+The website does not specify how the transcripts were produced, but one transcript was reviewed and was extremely accurate.
+Using criteria found in the [project plan](project_plan.md), 28 comedy TV shows (roughly 198,000 words) and 32 drama TV shows (roughly 147,000 words) were selected.
+The third available episode was selected from each TV show (not always the first season as first seasons were not always included).
 
 All 120 texts were added to a data frame with a unique ID column to distinguish each of them.
-In total, the word count of the resulting corpus is composed of roughly 538,000 words. 
+In total, the word count of the resulting corpus is composed of roughly 538,000 words.
 The R package `pseudobiber` was then used to tag every text and count Biber's 67 features. 
 The R package `mda.biber` was used to [decide on dimensions](mda.md) and then run the MDA.
+A promax rotation was used for the factor analysis, as recommended by Biber (1988). 
 It was decided after review of the scree plot that 2 dimensions would be the best parameters for running the analysis.
-Once the dimensions were calculated, they had to be defined in a qualitative process described at length in the [dramaticity pipeline](dramaticity_pipeline.md)
-Finally, I completed a linear regression to see if the scores for each group were significantly different along each dimension.
+Once the factors were calculated, they had to be defined as dimensions in a qualitative process described at length in the [dramaticity pipeline](dramaticity_pipeline.md)
+Finally, I completed two general linear models to see how well group membership explains factor loadings.
+The dependent variable was factor scores and the independent variable was the group (comedy/drama/natural).
+This will help us understand how well the dimensions actually demonstrate differences between groups versus between individual texts.
 
-## Results and Discussion
+## Results
 
 ![Stick plot of Dimension 1 mean scores](figures_graphs/unnamed-chunk-23-1.png)
 

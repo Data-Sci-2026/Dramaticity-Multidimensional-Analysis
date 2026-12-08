@@ -335,7 +335,7 @@ By including the relevant features, things become even clearer. One important re
 
 ## Running a Linear Model
 
-A good next step in the analysis is to determine whether these groupings are significantly different along their factors. In other words, how well does group membership explain the factors and their factor loadings. Biber uses a general linear model to test this. Group (comedy/drama/natural) will be the independent variable and mean factor score will be the dependent variable. 
+A good next step in the analysis is to determine whether these groupings are significantly different within each factor. In other words, how well is group membership explained by the factor loadings for each factor. The the independent variable and factor scores will be the dependent variable. 
 
 To do this, we will first need a data frame made up of the loadings for each document. Then, we will have to ensure that the data is ordered by order in the data frame, not alphabetized.
 

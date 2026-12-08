@@ -1,6 +1,6 @@
 # Dramaticity Pipeline
 Zach Shultz
-2026-11-06
+2026-12-08
 
 ## Prereqs
 
@@ -66,10 +66,36 @@ all_transcripts <- all_transcripts|>
          doc_id = "id")
 ```
 
-Now we save this file to our private folder!
+Now we can save these documents to our private folder!
 
 ``` r
 write_csv(all_transcripts, "private/all_transcripts.csv")
+```
+
+Optional Exclusion:
+
+There is a possibility that some texts in the Santa Barbara Corpus
+represent outliers for the current study. These texts are one-way
+discourses such as lectures, speeches, and sermons. There are ten of
+these documents and they are listed below. In duplicating this analysis,
+it may be wise to exclude these outliers (the df
+`all_transcripts_limited` showcases this). For the present study, this
+path was explored briefly. However, the changes to the features which
+make up factor 2 (discussed below) were minimal. Only a single new
+feature was added and no features were removed. The changes were much
+more significant for factor 1 which lost 13 significant features and
+gained none. However, due to limited time and the ultimate focus of our
+analysis on factor 2, it was decided to forgo the exclusion. Future
+reproductions of this project are encouraged to explore excluding these
+documents as it *could* make factor 1 more pertinent to an understanding
+of dramaticity.
+
+``` r
+outliers <- c("trn_012", "trn_202", "trn_021", "trn_025", "trn_027", "trn_030", "trn_038", "trn_040", "trn_054", "trn_055")
+
+all_transcripts_limited <- all_transcripts |>
+  #filter out all document in the outliers vector
+  filter(!doc_id %in% outliers)
 ```
 
 ## Summary `all_transcripts`
@@ -93,9 +119,10 @@ ncol(all_transcripts)
 
 ``` r
 all_transcripts |>
+  #creating groups for counts
   mutate(doc_id = case_when(str_detect(doc_id, "trn") ~ "natural", 
-                        str_detect(doc_id, "comedy") ~ "comedy", 
-                        str_detect(doc_id, "drama") ~ "drama")) |>
+                            str_detect(doc_id, "comedy") ~ "comedy", 
+                            str_detect(doc_id, "drama") ~ "drama")) |>
   mutate(nwords = (str_count(text, "\\w+"))) |>
   count(doc_id)
 ```
@@ -109,6 +136,7 @@ Approximate number of words in our df:
 
 ``` r
 all_transcripts |>
+  #creates a word count column
   mutate(nwords = (str_count(text, "\\w+"))) |>
   summarize(sum(nwords))
 ```
@@ -121,8 +149,9 @@ Approximate number of words by category:
 ``` r
 all_transcripts |>
   mutate(doc_id = case_when(str_detect(doc_id, "trn") ~ "natural", 
-                        str_detect(doc_id, "comedy") ~ "comedy", 
-                        str_detect(doc_id, "drama") ~ "drama")) |>
+                            str_detect(doc_id, "comedy") ~ "comedy", 
+                            str_detect(doc_id, "drama") ~ "drama")) |>
+  #creates a word count column
   mutate(nwords = (str_count(text, "\\w+"))) |>
   group_by(doc_id) |>
   summarize(sum(nwords))
@@ -151,8 +180,10 @@ format. A glimpse of the corpus format can be seen below.
 ``` r
 # 1. Read the texts and normalize typographic quotes (’ -> ')
 all_transcripts$clean_words <- utf8::utf8_normalize(all_transcripts$clean_words, map_quote = TRUE)
+#creates a new data type (corpus) that is required for the rest of the pipeline
 corp <- corpus(all_transcripts)
 
+#glimpse of what corpus format looks like
 corp
 ```
 
@@ -180,16 +211,14 @@ And parse each character in the corpus. This process takes some time,
 around ten minutes.
 
 ``` r
-parsed <- udpipe_annotate(ud_model, x = as.character(corp), doc_id = docnames(corp), trace = 100)
+parsed <- udpipe_annotate(ud_model, x = as.character(corp), doc_id = docnames(corp))
 ```
-
-    2026-12-05 15:59:50.022674 Annotating text fragment 1/120
-    2026-12-05 16:09:06.141745 Annotating text fragment 101/120
 
 Note that we are also going to create a data frame version of parsed.
 This will be useful later on in the analysis section.
 
 ``` r
+#if there already is a parsed_df, read it in
 if(file.exists("private/parsed_df.csv"))
   parsed_df <- read_csv("private/parsed_df.csv")
 ```
@@ -205,9 +234,11 @@ if(file.exists("private/parsed_df.csv"))
     ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
 
 ``` r
+#if there isn't, turn our parsed object into a df
 if(!file.exists("private/parsed_df.csv")) 
   parsed_df <- as.data.frame(parsed)
 
+#and then save it to private
 if(!file.exists("private/parsed_df.csv"))
   write_csv(parsed_df, "private/parsed_df.csv")
 ```
@@ -218,27 +249,29 @@ minutes.
 
 ``` r
 # 3. Count the features: one row per document
-#if this document hasn't already been created and saved to private, save here
+#if this document hasn't already been created and saved to private, create it from biber(parsed)
 if(!file.exists("private/features.csv"))
   features <- biber(parsed)
 ```
 
-Code for saving features as a csv for later:
+Code for saving features as the features as a csv for later:
 
 ``` r
+#if there is a features file already, load it in
 if(file.exists("private/features.csv"))
   features <- read_csv("private/features.csv")
 
+#if there isn't, save our new features document from above
 if(!file.exists("private/features.csv"))
   write_csv(features, "private/features.csv")
 ```
 
-## Getting Dimension Scores
+## Getting Factor Scores
 
 As can be seen in the `features` data structure, we have feature counts
 for each text. These can now be run through another series of functions
 to get the overall feature scores for the 67 linguistic features for
-each text and dimension scores.
+each text and factor scores.
 
 Once read in, the process described
 [here](https://cran.r-project.org/web/packages/mda.biber/vignettes/introduction.html)
@@ -277,7 +310,7 @@ details on this important decision.
 screeplot_mda(features_grouped)
 ```
 
-![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-17-1.png)
+![](figures_graphs/unnamed-chunk-18-1.png)
 
 A screeplot displays ‘eigenvalues’. Simply put, it groups feature
 weights based on their impact on the data. Large feature loadings will
@@ -292,10 +325,10 @@ Anything at or below the elbow is considered ‘scree’.
 In this case, we have decided to use the AF (accelerated factor) value
 to determine the elbow. This is a mathematical measure of where the line
 first begins to curve. Since there are two points above that, we should
-include two factors. Note that there is no easy way to determine the
-elbow or how many dimensions to include. If it is found that more
-dimensions might better suit an understanding of the data, re-analysis
-should be done.
+include two factors Note that there is no easy way to determine the
+elbow or how many factors to include. If it is found that more factors
+might better suit an understanding of the data, re-analysis should be
+done.
 
 In order to be sure that an MDA is worth running, we want to see that
 there is high correlation and inverse correlation among textual
@@ -309,7 +342,7 @@ variance_features <- cor(features_grouped[,-1], method = "pearson")
 corrplot(variance_features, type = "upper", order = "hclust", tl.col = "black", tl.srt = 45, diag = F, tl.cex = 0.5)
 ```
 
-![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-18-1.png)
+![](figures_graphs/unnamed-chunk-19-1.png)
 
 As we can see, there are multiple areas of dark blue (high correlation)
 and dark red (high inverse correlation). Therefore, we know that a
@@ -318,19 +351,20 @@ multidimensional analysis makes sense for these groups.
 ## Running the MDA
 
 Next we are running the MDA. Essentially, we are getting mean scores for
-the significant feature loadings within each dimension (\>.35).
+the significant feature loadings within each factor (\>.35).
 
 ``` r
-#now for the actual mda, factors is set equal to 2 because of the screeplot results
+#now for the actual mda, n_factors refers to the number of factors, which we have determined should be 2
 mda_results <- mda_loadings(features_grouped, n_factors = 2)
 ```
 
 And below we can see these mean values:
 
 ``` r
-dimension_scores <- attributes(mda_results)$group_means
+#returns df of mean scores for each group on each factor
+factor_scores <- attributes(mda_results)$group_means
 
-dimension_scores
+factor_scores
 ```
 
         group    Factor1    Factor2
@@ -348,6 +382,7 @@ These differences can be even better visualized in graphic form.
 Below are the highest correlation features by factor.
 
 ``` r
+#note that mda_results contains the raw values while specifying loadings gets us the values normalized around 0
 #values arranged in descending order for factor 1
 attributes(mda_results)$loadings |> arrange(-Factor1)
 ```
@@ -422,8 +457,7 @@ attributes(mda_results)$loadings |> arrange(-Factor1)
     f_42_adverbs                 -0.607777476  0.297992314
 
 ``` r
-#values arranged in descending order for factor 1
-#note that mda_results contains the raw values while specifying loadings gets us the values normalized around 0
+#descending order for factor 2
 attributes(mda_results)$loadings |> arrange(-Factor2)
 ```
 
@@ -496,26 +530,31 @@ attributes(mda_results)$loadings |> arrange(-Factor2)
     f_07_second_person_pronouns  -0.353892475 -0.680125719
     f_43_type_token               0.373395321 -0.838171465
 
-Below, we can see each of our groups along both dimensions.
+Below, we can see each of our groups along both factors. Note that I am
+using the term dimension here. This is because as we begin to compare
+our groups along the factors, it is more accurate to treat it as a
+dimension.
 
 ``` r
-#mapping the mean dimension scores centered around 0
+#mapping the mean factor scores centered around 0
 d1_stick <- stickplot_mda(mda_results, n_factor = 1)
 d2_stick <- stickplot_mda(mda_results, n_factor = 2)
 
-#now we can increase the size of the text and make it bold
+#now we can increase the size of the text and make it bold. We can also change the x axis to dimension 1
 d1_stick <- d1_stick + 
+  labs(y = "Dimension 1") +
   theme(axis.title = element_text(size = 20, face = "bold"))
 
-#and we can increase the size of the circles and text a bit
+#here we are increasing the size of some of the aesthetic layers. This makes it easier to see the group names and their circles on the graph
 d1_stick$layers[[1]]$aes_params$size <- 5
 d1_stick$layers[[2]]$aes_params$size <- 5
 
 #same for d2
 d2_stick <- d2_stick + 
+  labs(y = "Dimension 2") +
   theme(axis.title = element_text(size = 20, face = "bold"))
 
-#here we are increasing the size of some of the aesthetic layers. This makes it easier to see the group names and their circles on the graph
+#and the same
 d2_stick$layers[[1]]$aes_params$size <- 5
 d2_stick$layers[[2]]$aes_params$size <- 5
 
@@ -523,35 +562,42 @@ d2_stick$layers[[2]]$aes_params$size <- 5
 d1_stick
 ```
 
-![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-23-1.png)
+![](figures_graphs/unnamed-chunk-24-1.png)
 
 ``` r
 d2_stick
 ```
 
-![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-23-2.png)
+![](figures_graphs/unnamed-chunk-24-2.png)
 
-This graph is a useful tool for understanding what the dimension
-analysis does. Based on the mean scores we saw earlier, the graph places
-all groups around 0. Since scores are averaged around 0, it is very easy
-to see how the different groups are on opposite ends of the spectrum for
-this dimension.
+This graph is a useful tool for understanding what the factor analysis
+does. Based on the mean scores we saw earlier, the graph places all
+groups around 0. Since scores are averaged around 0, it is very easy to
+see how the different groups are on opposite ends of the spectrum for
+this factor
 
 ``` r
-heatmap_mda(mda_results, n_factor = 1)
+#creates a stick plot with significant features listed
+d1_heat <- heatmap_mda(mda_results, n_factor = 1)
 ```
 
     Registered S3 method overwritten by 'car':
       method           from
       na.action.merMod lme4
 
-![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-24-1.png)
-
 ``` r
-heatmap_mda(mda_results, n_factor = 2)
+d2_heat <- heatmap_mda(mda_results, n_factor = 2)
+
+d1_heat
 ```
 
-![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-24-2.png)
+![](figures_graphs/unnamed-chunk-25-1.png)
+
+``` r
+d2_heat
+```
+
+![](figures_graphs/unnamed-chunk-25-2.png)
 
 By including the relevant features, things become even clearer. One
 important reminder is that highly positive and highly negative features
@@ -562,17 +608,17 @@ expect fewer adverbs to be present and vice versa.
 ## Running a Linear Model
 
 A good next step in the analysis is to determine whether these groupings
-are significantly different along their dimensions. In other words, how
-well do the dimensions and their features predict a given group. Biber
-uses a general linear model to test this. Group will be the independent
-variable and factor score will be the dependent variable.
+are significantly different within each factor. In other words, how well
+is group membership explained by the factor loadings for each factor.
+The the independent variable and factor scores will be the dependent
+variable.
 
 To do this, we will first need a data frame made up of the loadings for
 each document. Then, we will have to ensure that the data is ordered by
 order in the data frame, not alphabetized.
 
 ``` r
-#make m into a data frame of the factor loadings separated by factor
+#make m_df_1 into a data frame of the feature loadings separated by factor
 m_df_1 <- mda_results |>
   select(group, Factor1) |>
   as.data.frame()
@@ -586,7 +632,7 @@ m_df_2 <- mda_results |>
 #ok we need to make sure group is ordered properly
 m_df_1$group <- as.factor(m_df_1$group)
 
-m_df_2$group <- as.factor(m_df_1$group)
+m_df_2$group <- as.factor(m_df_2$group)
 ```
 
 Next, we should take a look at the data summary statistics
@@ -623,8 +669,10 @@ table as well as a summary statistics table with p-value, f-value, and r
 squared being the main units to report and consider.
 
 ``` r
+#linear model
 model_d1 <- lm(Factor1 ~ group, data = m_df_1)
 
+#analysis of variance
 anova(model_d1)
 ```
 
@@ -636,6 +684,7 @@ anova(model_d1)
     Residuals 117  22851  195.31               
 
 ``` r
+#results of the model 
 summary(model_d1)
 ```
 
@@ -706,8 +755,10 @@ and the p-value is highly significant.
 Checking residuals for bell curve shape.
 
 ``` r
+#save residuals to a variable name
 res_d1 = (residuals(model_d1))
 
+#make a histogram using the residuals
 res_d1 |>
   data.frame() |>
   ggplot(aes(x = res_d1)) +
@@ -716,7 +767,7 @@ res_d1 |>
 
     `stat_bin()` using `bins = 30`. Pick better value `binwidth`.
 
-![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-30-1.png)
+![](figures_graphs/unnamed-chunk-31-1.png)
 
 ``` r
 res_d2 = (residuals(model_d2))
@@ -729,16 +780,42 @@ res_d2 |>
 
     `stat_bin()` using `bins = 30`. Pick better value `binwidth`.
 
-![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-30-2.png)
+![](figures_graphs/unnamed-chunk-31-2.png)
 
 Both histograms show fairly minimal skew.
 
-## Defining Dimensions
+Let’s also plot the different dimensions on boxplots to better
+understand these results.
 
-In order to actually define our dimension, let’s create two dfs. Each
-will depict the relevant linguistic features (positive and negative) in
-order of their significance or how strongly they seem to occur within
-the dimension.
+``` r
+ggplot(m_df_1, aes(x = group, y = Factor1, fill = group)) +
+  geom_boxplot()
+```
+
+![](figures_graphs/unnamed-chunk-32-1.png)
+
+``` r
+ggplot(m_df_2, aes(x = group, y = Factor2, fill = group)) +
+  geom_boxplot()
+```
+
+![](figures_graphs/unnamed-chunk-32-2.png)
+
+SO, I think this tells us a lot about the data. In particular, we can
+see that Factor 1 shows far more overlap between the groups. In
+particular, natural has a massive spread and their are document outliers
+that exceed even the highest scoring TV show within the drama group.
+
+## Separating the dimensions
+
+In order to actually define our factors as dimensions, let’s create two
+dfs. Each will depict the relevant linguistic features (positive and
+negative) in order of their significance or how strongly they seem to
+occur within the dimension. As a terminology note, some of the variable
+names below use ‘dimension’ rather than ‘factor’. This is because these
+will be used later on in an exploration of the dimensions. These are
+still factors, but as we begin to interpret them, it is more accurate to
+use the term dimension.
 
 ``` r
 loadings <- attributes(mda_results)$loadings
@@ -816,7 +893,7 @@ loadings
     f_66_neg_synthetic            0.019475331 -0.479669445
     f_67_neg_analytic            -0.428958862  0.874282781
 
-Below, we are splitting the dimensions up into their own data frames and
+Below, we are splitting the factors up into their own data frames and
 only keeping loadings above the postive threshold or below the negative
 threshold.
 
@@ -824,20 +901,20 @@ threshold.
 #we have set our threshold at .35 or -.35 as is standard
 threshold <- 0.35
 
-# Dimension 1, taking only the factor 1 loadings above the absolute threshold
+# Factor 1, taking only the factor 1 loadings above the absolute threshold
 dim1_positive <- loadings[loadings$Factor1 >= threshold, ]
 dim1_negative <- loadings[loadings$Factor1 <= -threshold, ]
 
-# Dimension 2, taking only the factor 1 loadings above the absolute threshold
+# Factor 2, taking only the factor 1 loadings above the absolute threshold
 dim2_positive <- loadings[loadings$Factor2 >= threshold, ]
 dim2_negative <- loadings[loadings$Factor2 <= -threshold, ]
 
-#creating dimension 1 positive by itself with the factors in descending order
+#creating factor 1 positive by itself with the factors in descending order
 dim1_positive <- dim1_positive |>
   select(Factor1) |>
   arrange(desc(Factor1))
 
-#creating dimension 1 negative by itself with the factors in ascending order
+#creating factor 1 negative by itself with the factors in ascending order
 dim1_negative <- dim1_negative |>
   select(Factor1) |>
   arrange(Factor1)
@@ -847,12 +924,12 @@ dim1 <- dim1_positive |>
   rbind(dim1_negative)
 
 
-#creating dimension 2 positive by itself with the factors in ascending order
+#creating factor 2 positive by itself with the factors in ascending order
 dim2_positive <- dim2_positive |>
   select(Factor2) |>
   arrange(desc(Factor2))
 
-#creating dimension 2 negative by itself with the factors in ascending order
+#creating factor 2 negative by itself with the factors in ascending order
 dim2_negative <- dim2_negative |>
   select(Factor2) |>
   arrange(Factor2)
@@ -937,17 +1014,16 @@ nrow(dim2)
 
     [1] 20
 
-Dimension 1 is slightly larger with 28 significant features while
-Dimension 2 has 20 significant features.
+Factor 1 is slightly larger with 28 significant features while factor 2
+has 20 significant features.
 
-## Interpreting the Dimensions
+## Defining Dimensions
 
-We will now interpret each of the dimensions. The exploration follows
+We will now define both of the dimensions. The exploration follows
 Biber’s recommended procedure. For a full list of the features with
 examples, see Biber [Features](biber_features.md). These interpretations
 make use of various past literature by Biber, Kozloff, Bednarek, and
-Quaglio. See the [Final Report](final_report.md) for more details on
-these sources.
+Quaglio.
 
 ### Dimension 1
 
@@ -955,7 +1031,7 @@ these sources.
 d1_stick
 ```
 
-![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-34-1.png)
+![](figures_graphs/unnamed-chunk-36-1.png)
 
 Dimension 1 is slightly larger and is composed of 15 positive features
 and 13 negative ones. It is possible that this dimension is a bit
@@ -967,6 +1043,7 @@ one end and drama on the other.
 ``` r
 #positive features
 dim1 |>
+  #find features that aren't negative
   filter(!str_detect(Factor1, "-"))
 ```
 
@@ -1034,6 +1111,7 @@ worth looking at from dimension 1 for dramaticity.
 ``` r
 #negative features
 dim1 |>
+  #find features that are negative
   filter(str_detect(Factor1, "-"))
 ```
 
@@ -1080,8 +1158,8 @@ meaning to an interlocutor that is not present (ie an audience)
 that show more impromptu methods of elaboration. This suggests that this
 dimension also takes into account methods of elaboration. It is worth
 remembering that this dimension did not find significant differences in
-the group mean scores. This is likley because among all three groups,
-the information density varies greatly.
+the group mean scores. This could be because among all three groups, the
+information density varies greatly.
 
 Dimension 1 can be described as: **high information and planned
 elaboration - low information and high interactivity/impromptu
@@ -1093,7 +1171,7 @@ elaboration**
 d2_stick
 ```
 
-![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-37-1.png)
+![](figures_graphs/unnamed-chunk-39-1.png)
 
 This dimension has much more promise to showcase those features that
 represent dramaticity. It is a smaller dimension made up of only 11
@@ -1323,14 +1401,10 @@ Narratives:
 
 - first person pronouns
 
-To explore these features, we will need to load in the data frame
-created from `parsed` from which we can find particular patterns, get
-examples, and create common pairings. Luckily, we did this earlier!
-
-``` r
-parsed <- parsed_df |>
-  mutate(sentence_cid = paste(doc_id, sentence_id, sep = "_"))
-```
+To explore these features, we will need a data frame created from
+`parsed` from which we can find particular patterns, get examples, and
+create common pairings. Luckily, we did this above (see running the
+MDA).
 
 Note that this is simply the spaCy tagging for every document. This is
 not the Biber tagging. In order to get Biber counts, we will have to
@@ -1344,10 +1418,12 @@ Rough word counts:
 
 ``` r
 word_counts <- parsed_df |>
+  #separate into our 3 groups
   mutate(group = case_when(str_detect(doc_id, "trn") ~ "natural",
                             str_detect(doc_id, "comedy") ~ "comedy",
                             str_detect(doc_id, "drama") ~ "drama")) |>
   group_by(group) |>
+  #get the total number of words for each group
   summarise(total_words = n(), .groups = "drop")
 
 word_counts
@@ -1384,7 +1460,7 @@ ggplot(modal_pred_graph, aes(x = doc_id, y = f_54_modal_predictive, fill = doc_i
   theme(legend.position = "none")
 ```
 
-![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-42-1.png)
+![](figures_graphs/unnamed-chunk-43-1.png)
 
 Predictive Modals were one of the most highly weighted positive features
 within Dimension 2. From the graph above, we can see why. While natural
@@ -1437,7 +1513,7 @@ pred_modal |>
   geom_bar(stat = "identity", position = "dodge")
 ```
 
-![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-44-1.png)
+![](figures_graphs/unnamed-chunk-45-1.png)
 
 ``` r
 pred_modal
@@ -1599,7 +1675,7 @@ ggplot(clausal_coord_graph, aes(x = doc_id, y = f_65_clausal_coordination, fill 
   theme(legend.position = "none")
 ```
 
-![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-46-1.png)
+![](figures_graphs/unnamed-chunk-47-1.png)
 
 Here we see a distribution very similar to predictive modals. We can use
 similar tactics above to find only coordinating clauses. Though this
@@ -1696,7 +1772,7 @@ clausal_white_sunny_31 |>
   geom_bar(stat = "identity", position = "dodge")
 ```
 
-![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-48-1.png)
+![](figures_graphs/unnamed-chunk-49-1.png)
 
 Looks like these shows follow the overall trend very closely with comedy
 having the fewest clausal coordinators.
@@ -1777,7 +1853,7 @@ ggplot(wh_graph, aes(x = doc_id, y = f_13_wh_question, fill = doc_id)) +
   theme(legend.position = "none")
 ```
 
-![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-49-1.png)
+![](figures_graphs/unnamed-chunk-50-1.png)
 
 WH Questions are most common in the comedy genre followed by drama, and
 finally natural discourse. The frequency of WH Questions in TV shows has
@@ -1844,7 +1920,7 @@ wh_trn_057 |>
   geom_bar(stat = "identity", position = "dodge")
 ```
 
-![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-51-1.png)
+![](figures_graphs/unnamed-chunk-52-1.png)
 
 These results are quite shocking! Admittedly, these are TV shows with
 *particularly* high counts, but the trend holds true for many of the TV
@@ -1899,7 +1975,7 @@ ggplot(first_pron_graph, aes(x = doc_id, y = f_06_first_person_pronouns, fill = 
   theme(legend.position = "none")
 ```
 
-![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-52-1.png)
+![](figures_graphs/unnamed-chunk-53-1.png)
 
 First person pronouns are quite a bit more common in comedy and drama
 than in natural discourse.
@@ -1960,7 +2036,7 @@ first_019_last_adults |>
   geom_bar(stat = "identity", position = "dodge")
 ```
 
-![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-53-1.png)
+![](figures_graphs/unnamed-chunk-54-1.png)
 
 Ok, we can see from these results that the most common pronoun is ‘I’ by
 far. Next is ‘we’ with ‘my’ being a sometimes close second. All other
@@ -2046,7 +2122,7 @@ ggplot(inf_graph, aes(x = doc_id, y = f_24_infinitives, fill = doc_id)) +
   theme(legend.position = "none")
 ```
 
-![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-54-1.png)
+![](figures_graphs/unnamed-chunk-55-1.png)
 
 From the box plot above, we can see that comedy has a very wide spread
 in this case. Drama has the highest, followed by comedy, and then
@@ -2130,7 +2206,7 @@ most_common_following |>
   geom_bar(stat = "identity", position = "dodge")
 ```
 
-![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-55-1.png)
+![](figures_graphs/unnamed-chunk-56-1.png)
 
 ``` r
 most_common_preceding <- infin |>
@@ -2168,7 +2244,7 @@ most_common_preceding |>
   geom_bar(stat = "identity", position = "dodge")
 ```
 
-![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-55-2.png)
+![](figures_graphs/unnamed-chunk-56-2.png)
 
 ``` r
 #specific examples
@@ -2303,7 +2379,7 @@ ggplot(past_tense_graph, aes(x = doc_id, y = f_01_past_tense, fill = doc_id)) +
   theme(legend.position = "none")
 ```
 
-![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-57-1.png)
+![](figures_graphs/unnamed-chunk-58-1.png)
 
 ``` r
 third_pers <- features |> 
@@ -2321,7 +2397,7 @@ ggplot(third_pers_graph, aes(x = doc_id, y = f_08_third_person_pronouns, fill = 
   theme(legend.position = "none")
 ```
 
-![](dramaticity_pipeline_files/figure-commonmark/unnamed-chunk-57-2.png)
+![](figures_graphs/unnamed-chunk-58-2.png)
 
 Seeing these two graphs side by side, it seems very clear that there is
 a pattern here with narratives being more common in natural discourse.

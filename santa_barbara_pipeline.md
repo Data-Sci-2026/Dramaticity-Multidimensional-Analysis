@@ -1,6 +1,6 @@
 # Santa Barbara Pipeline
 Zach Shultz
-2026-10-25
+2026-12-08
 
 ## Prereqs
 
@@ -56,7 +56,7 @@ file <- str_subset(file, "^000", negate = TRUE) |>
   str_remove_all("[A-Z]+_?\\d?:") |>
   #removes speaker names not followed by colon as long as they are longer than 4
   str_remove_all("[A-Z]{4,}") |>
-  #removes all time stamps
+  #removes all time stamps whether a tab is between them or a space
   str_remove_all("\\d+\\.\\d+\t\\d+\\.\\d+") |>
   str_remove_all("\\d+\\.\\d+ \\d+\\.\\d+") |>
   #removes all tabs
@@ -171,17 +171,17 @@ clean <- function(string) {
   #replaces a very specific unicode symbol with apostrophe's because ONE of the files uses this
   str_replace_all("\x92", "'") |>
   #before anything, get rid of the #X# combinations cause that causes problems
-  str_replace_all("[1-9]X+[1-9]", "") |>
+  str_remove_all("[1-9]X+[1-9]") |>
   #replace a ( followed by any number of any characters but a ) and then a )
-  str_replace_all("\\([^)]*\\)", "") |>
+  str_remove_all("\\([^)]*\\)") |>
   #replace any < followed by any number of characters but space
-  str_replace_all("<[^ ]*", "") |>
+  str_remove_all("<[^ ]*") |>
   #replace any number of characters but a space immediately before a >
-  str_replace_all("[^ ]*>", "") |>
+  str_remove_all("[^ ]*>") |>
   #replace an underscore followed by a single character or an underscore by itself
   str_replace_all("_. |_", " ") |>
   #replace a tilde followed by any character but a space with an empty string
-  str_replace_all("~[^ ]*", "") |>
+  str_remove_all("~[^ ]*") |>
   #remove each of the symbols inside, all of them
   str_remove_all("[\\[\\]+%@#=*X\\)\\(]") |>
   #remove two or more literal dots, all of them
@@ -191,7 +191,7 @@ clean <- function(string) {
   #remove two or more dashes, all of them
   str_remove_all("--+") |>
   #remove all spaces at the beginning or end of the line
-  str_replace_all("^ | $", "") |>
+  str_remove_all("^ | $") |>
   #removes numbers
   str_replace_all("[1-9]", " ") |>
   #replace any space larger than one spaces with single spaces
@@ -337,17 +337,17 @@ clean <- function(string) {
   #replaces a very specific unicode symbol with apostrophe's because ONE of the files uses this
   str_replace_all("\x92", "'") |>
   #before anything, get rid of the #X# combinations cause that causes problems
-  str_replace_all("[1-9]X+[1-9]", "") |>
+  str_remove_all("[1-9]X+[1-9]") |>
   #replace a ( followed by any number of any characters but a ) and then a )
-  str_replace_all("\\([^)]*\\)", "") |>
+  str_remove_all("\\([^)]*\\)") |>
   #replace any < followed by any number of characters but space
-  str_replace_all("<[^ ]*", "") |>
+  str_remove_all("<[^ ]*") |>
   #replace any number of characters but a space immediately before a >
-  str_replace_all("[^ ]*>", "") |>
+  str_remove_all("[^ ]*>") |>
   #replace an underscore followed by a single character or an underscore by itself
   str_replace_all("_. |_", " ") |>
   #replace a tilde followed by any character but a space with an empty string
-  str_replace_all("~[^ ]*", "") |>
+  str_remove_all("~[^ ]*") |>
   #remove each of the symbols inside, all of them
   str_remove_all("[\\[\\]+%@#=*X\\)\\(]") |>
   #remove two or more literal dots, all of them
@@ -357,7 +357,7 @@ clean <- function(string) {
   #remove two or more dashes, all of them
   str_remove_all("--+") |>
   #remove all spaces at the beginning or end of the line
-  str_replace_all("^ | $", "") |>
+  str_remove_all("^ | $") |>
   #removes numbers
   str_replace_all("[1-9]", " ") |>
   #replace any space larger than one spaces with single spaces
@@ -441,7 +441,7 @@ sessionInfo()
 
     R version 4.6.1 (2026-06-24 ucrt)
     Platform: x86_64-w64-mingw32/x64
-    Running under: Windows 11 x64 (build 26200)
+    Running under: Windows 11 x64 (build 26300)
 
     Matrix products: default
       LAPACK version 3.12.1
