@@ -1,7 +1,7 @@
 ---
 title: "Scraps from the Loft Pipeline"
 author: "Zach Shultz"
-date: 10/25/2026
+date: 12/8/2026
 format: gfm
 ---
 
