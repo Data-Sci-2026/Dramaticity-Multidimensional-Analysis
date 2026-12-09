@@ -28,6 +28,12 @@ These are determined by counting the number of occurrences for the feature list,
 The size of the positive loading is equivalent to the size of correlation with other positive features, telling us how much these features occur together.
 Therefore feature loadings close to 1 indicate a high presence in the factor and will frequently occur with other positive features while loadings close to -1 indicate inverse co-occurrence with positive features (p. 80).
 
+### Dimension Scores
+
+Dimension scores are a measure of where a particular text lies on a dimension. 
+These are derived from all of the factor loadings for that text. 
+These allow us to compare texts (and groups of texts) along a dimension to better understand how they compare. 
+
 ### Creating a Features List
 
 For the present study, we are comparing two texts which should be relatively similar in terms of linguistic features.
@@ -41,10 +47,10 @@ Fortunately, Biber has already come up with a very useful list of 67 features th
 ### Deciding on the number of factors
 
 While much of the practical advice is 'baked in' to the packages we are using, it is still important to understand what is happening behind the curtain. 
-A principal factor analysis goes through all of the factors and finds the largest possible grouping of shared variance.
+A principal factor analysis goes through all of the features and finds the largest possible grouping of shared variance (factors).
 A scree plot is a useful tool for visualizing this distribution. 
 The plot displays eigenvalues, which are "indices of the amount of variance accounted for by each factor." (p. 82)
-Basically, we want to create an ideal grouping of feature weights such that the most informative dimensions can be realized.
+Basically, we want to create an ideal grouping of feature weights such that the most informative factors can be realized.
 In creating too many dimensions (including 'scree'), we risk creating 'poor' dimensions that do not say much about the underlying texts.
 Biber recommends a larger factor set if deciding between a smaller and larger set (p. 84). 
 Once the factors are decided, factor rotation is performed. 
