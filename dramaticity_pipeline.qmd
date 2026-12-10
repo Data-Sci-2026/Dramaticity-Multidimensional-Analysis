@@ -775,15 +775,15 @@ In the natural discourse, we see a lot of assertions through predictive modals i
 
 TRN
 
-KENDRA: Her mom **would** know. I'll have Melanie call you.
+1 KENDRA: Her mom **would** know. I'll have Melanie call you.
 
-KITTY: Oh,
+2 KITTY: Oh,
 
-KENDRA:	Her mom call you,
+3 KENDRA:	Her mom call you,
 
-KITTY:	right, right, her mom **wouldn't** lie
+4 KITTY:	right, right, her mom **wouldn't** lie
 
-For example, in trn 42, we see a family argument. On 724, Kendra, the daughter, argues that her friend's mom would support her version of the story. This is in an attempt to convince her mom that she is telling the truth. In this way, it is often used as an argumentative style and one that is apparently extremely common in natural discourse. One reason might be that it is a softening of arguments we do not see as frequently in TV. 
+For example, in trn 42, we see a family argument. On line 1, Kendra, the daughter, argues that her friend's mom would support her version of the story. This is in an attempt to convince her mom that she is telling the truth. In this way, it is often used as an argumentative style and one that is apparently extremely common in natural discourse. One reason might be that it is a softening of arguments we do not see as frequently in TV. 
 
 The Pitt
 
@@ -1090,23 +1090,23 @@ first_019_last_adults |>
 
 Ok, we can see from these results that the most common pronoun is 'I' by far. Next is 'we' with 'my' being a sometimes close second. All other pronouns look surprisingly rare. Starting with drama and comedy, an explanation for the greater number of first person pronouns can be found when considering the main topic of TV shows: the characters. TV shows are largely about the characters they depict. First person pronouns are a primary way for characters to make observations, statements, and emotional expressions within the dialogue. 'We' is so prominent in this episode of The Last of Us, for instance, because it is largely about a couple discussing their lives and their relationship during an apocalypse. 
 
-This scene depicts the characters trying to grapple with what their lives are going to be like. Bill asks a rhetorical question in 1093 as he believes there is no reason for them to have dinner parties. Frank replies, redefining his expectation of their life as having friends in 1098 and expands on his views in 1102 Finally Bill counters again, saying their lives cannot be that way in 1104 and 1106 Ultimately, the pronoun 'we' has come to represent their life in a natural, engaging way for the audience. 
+This scene depicts the characters trying to grapple with what their lives are going to be like. Bill asks a rhetorical question in 1 as he believes there is no reason for them to have dinner parties. Frank replies, redefining his expectation of their life as having friends in 3 and expands on his views in 5 Finally Bill counters again, saying their lives cannot be that way in 6 and 7 Ultimately, the pronoun 'we' has come to represent their life in a natural, engaging way for the audience. 
 
 The Last of Us:
 
-BILL: Are-are **we** hosting formal garden parties now?
+1 BILL: Are-are **we** hosting formal garden parties now?
 
-FRANK: No.
+2 FRANK: No.
 
-FRANK: But **we** are gonna have friends.
+3 FRANK: But **we** are gonna have friends.
 
-BILL: Excuse me?
+4 BILL: Excuse me?
 
-FRANK: **We**’re gonna make friends, and **we** will invite them to visit.
+5 FRANK: **We**’re gonna make friends, and **we** will invite them to visit.
 
-BILL: **We** don’t have friends, Frank.
+6 BILL: **We** don’t have friends, Frank.
 
-BILL: **We** will never have friends because there are no friends to be had.
+7 BILL: **We** will never have friends because there are no friends to be had.
 
 
 Adults:
@@ -1237,15 +1237,15 @@ inf_005_ted_percy |>
   count()
 ```
 
-Infinitives are being used in the drama below in many ways, but in Percy's final line on 1039, we see an expression of desire. Percy is expressing that he wants a say in what is going on in the group. This kind of direct expression of desire is common in drama as it is yet another tool for expressing character desires. 
+Infinitives are being used in the drama below in many ways, but in Percy's final line on 3, we see an expression of desire. Percy is expressing that he wants a say in what is going on in the group. This kind of direct expression of desire is common in drama as it is yet another tool for expressing character desires. 
 
 Percy Jackson:
 
-PERCY: I don’t think you should just get **to** decide we don’t vote.
+1 PERCY: I don’t think you should just get **to** decide we don’t vote.
 
-ANABETH: I’m sorry **to** hear that.
+2 ANABETH: I’m sorry **to** hear that.
 
-PERCY: Okay. I wan**na** vote on whether you get **to** decide we don’t vote.
+3 PERCY: Okay. I wan**na** vote on whether you get **to** decide we don’t vote.
 
 In Ted, we see an even clearer example of the characters expressing their desires. This clear statement is a reminder to the viewers of what is happening in the narrative, a way to better understand the characters internal emotional state, and helps create humor. 
 

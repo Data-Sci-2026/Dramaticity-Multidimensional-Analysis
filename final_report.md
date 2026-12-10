@@ -162,8 +162,6 @@ It is worth noting the natural texts have a very wide spread here, suggesting th
 In natural conversations, based on observations of the present corpus, participants are often more likely to shift to new topics and digress from the main conversation than not.
 It is possible that narratives are just one easy measurement of the tendency for natural conversation to 'wander' while TV show discourse is more tightly strong and sequential.
 
-### Summary
-
 ## Conclusion
 
 ### Limitations
