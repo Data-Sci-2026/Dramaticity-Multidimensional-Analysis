@@ -68,8 +68,18 @@ The trick is justifying these differences.
 For the present study, this is completed in the [Dramaticity pipeline](dramaticity_pipeline.md).
 Once that is done, micro analyses of the texts involved can help to further understand the dimension.
 
-#### References
+### Other Dramaticity-related MDA studies
+
+For additional descriptions of how an MDA can be performed to consider differences in TV versus natural discourse, see Al-Surmi 2012 and Quaglio 2009.
+Note that these studies are simply using Biber's predetermined dimensions and computing dimension scores for texts on those dimensions.
+The present study differs substantially in that it is running a full MDA. 
+Regardless, the analysis of dimension score comparisons and their application to understanding draticity differences is highly applicable to the current study and served as an inspiration for this project.
+
+### References
+
+Al‐Surmi, M. (2012). Authenticity and TV Shows: A Multidimensional Analysis Perspective. TESOL Quarterly, 46(4), 671–694. https://doi.org/10.1002/tesq.33
 
 Biber, D. (1988). Variation across speech and writing. Cambridge University Press. 
 
+Quaglio, P. (2009). Television Dialogue: The sitcom Friends vs. natural conversation (1st ed., Vol. 36). John Benjamins Publishing Company. https://doi.org/10.1075/scl.36
 
