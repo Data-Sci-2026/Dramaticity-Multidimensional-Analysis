@@ -4,7 +4,7 @@
 
 ### Overview
 
-This study aims to discover and describe the linguistic features that inform differences between natural discourse and TV show dialogue using Biber's 1988 Multidimensional Analysis. 
+This study aims to discover and describe the linguistic features that inform differences between natural discourse and TV show discourse using Biber's 1988 Multidimensional Analysis. 
 The term dramaticity is used throughout the project simply to describe texts that seem more 'stilted' or 'dramatic'. 
 
 ### Data sources
@@ -12,10 +12,10 @@ The term dramaticity is used throughout the project simply to describe texts tha
 This analysis utilizes two main data sources. 
 First, the [Santa Barbara Corpus of Spoke American English](https://linguistics.ucsb.edu/research/santa-barbara-corpus-spoken-american-english) is used to represent natural discourse.
 These files can be found on the website linked, but they are also included in the [data](data/SBCorpus/TRN) section of this repository. 
-Second, the website [Scraps from the Loft](https://scrapsfromtheloft.com/tv-series-transcripts/) is used to represent TV show dialogue. 
+Second, the website [Scraps from the Loft](https://scrapsfromtheloft.com/tv-series-transcripts/) is used to represent TV show discourse. 
 Since the second data source is from a website, it will require web scraping code using `rvest` which is described in the [Scraps from the Loft pipeline](scraps_from_loft_pipeline.qmd).
 Note that neither of these sources allow sharing of transformed data. 
-Therefore, to replicate this repository it will be necessary to recreate any many of the data frames on the local repository. 
+Therefore, to replicate this repository it will be necessary to recreate many of the data frames on the local repository. 
 The pipelines lay out the exact process for doing so.
 
 Du Bois, John W., Wallace L. Chafe, Charles Meyer, Sandra A. Thompson, Robert Englebretson, and Nii Martey. 2000-2005. Santa Barbara corpus of spoken American English, Parts 1-4. Philadelphia: Linguistic Data Consortium.

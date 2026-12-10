@@ -42,7 +42,7 @@ This website is an online magazine featuring articles on multiple media types (m
 In the TV shows section, it contains 3,264 completed episode transcripts from 315 different series.
 The website does not specify how the transcripts were produced, but one transcript was reviewed and was found to be quite accurate.
 Using criteria found in the [project plan](project_plan.md), 28 comedy TV shows (roughly 198,000 words) and 32 drama TV shows (roughly 147,000 words) were selected.
-The third available episode was selected from each TV show (not always the first season as first seasons were not always included).
+The third available episode was selected from each TV show.
 
 In total, the resulting data frame had 120 texts and a word count of roughly 538,000 words.
 The R package `pseudobiber` was then used to tag every text and count Biber's 67 features. 
@@ -118,13 +118,12 @@ While modals have been considered by other authors, predictive modals have never
 It seems that these modals are used more often in our natural group as an argumentative strategy. 
 'Would' and 'will are often used to make assertions.
 This suggests that the manner of interaction when it comes to arguments is being represented differently in TV show discourse.
-Through a lengthy micro analysis, a firm answer could be discerned. 
 It is possible that TV shows prefer more explicit methods of assertion making and argumentation, perhaps choosing to omit modals all together.
 This could make arguments in TV clearer for the audience.
 There does not seem to be much difference for this feature between the drama and comedy genres. 
 While TV show discourse has been found to be *more* interactive than natural discourse in the past, our findings suggest that it may depend on the manner of interaction and the particular strategies involved (Quaglio 2009).
 Natural discourse utilizes specific strategies that TV show discourse may opt out of in order to heighten the excitement of a dialogue or make the information more clear (Bednarek 2018).
-One aspect of dramaticity, then, comes from a less fragmented more succinct dialogue.
+One aspect of dramaticity, then, comes from a less fragmented, more succinct dialogue.
 
 ## Character Focus and Emotional Revelation
 
@@ -135,7 +134,7 @@ The focus on characters and the need to have them express themselves leads to so
 
 ![WH-Question Counts by Group](figures_graphs/unnamed-chunk-50-1.png)
 
-WH-questions have been found to be one of the most salient feature differences between TV show and natural discourse (Kozloff 2000; Bednarek 2014; Bednarek 2018)
+WH-questions have been found to be one of the most salient feature differences between TV show and natural discourse (Kozloff 2000; Bednarek 2014; Bednarek 2018).
 WH-questions serve multiple useful purposes in TV show.
 They can explain and advance the plot, create tension between characters, reveal inner thoughts and emotions and create heightened dramatic content (Bednarek 2014).
 Therefore, it is not surprising that this is a significant marker of dramaticity. 
@@ -154,7 +153,7 @@ However, by comparing the rates of these devices in dialogue, we can get a sense
 ![Stick plot of Dimension 2 mean scores](figures_graphs/unnamed-chunk-57-2.png)
 
 Quaglio uses the idea of discourse immediacy to explain the relative lack of narratives in the sitcom Friends (Quaglio 2009).
-Discourse immediacy is the extent to which a discourse is focused on the current happenings.
+Discourse immediacy is the extent to which a discourse is focused on "immediate concerns and not on past events" (Quaglio 2009, p.132)
 In a TV show, the present plot almost always takes precedence (Kozloff).
 Comedies are particularly low in terms of the amount of narratives they depict.
 This may be because drama utilizes narratives as a chance to reveal a characters past in a dramatic way. 
@@ -177,7 +176,7 @@ These problems could be fixed relatively easily within the same pipeline given m
 ### Future Directions
 
 Perhaps the most promising future direction is an expansion of the feature list, for which the present study took a restricted, exploratory approach. 
-Previous literature has included features such as expletives, specific literary features (metaphor, pun), and semi modals to name a few.
+Previous literature has included features such as expletives, specific literary features (metaphor, pun), and semi modals, to name a few.
 With enough time, many of these could be incorporated into a feature list. 
 
 ### Final Thoughts
@@ -199,7 +198,7 @@ Additionally, there were some difficulties in working out what package to use fo
 Originally, a step was implemented using python code, but luckily this was able to be simplified with an R package. 
 Lastly, it was quite time consuming to replicate the `mda.biber` code in order to extract useful samples for the final analysis.
 If not for very clear code documentation, it likely would have been impossible.
-All of it was worth the effort in the name of completing the project. 
+All of it was worth the effort in the name of completing a project I am proud to present. 
 
 ## References
 

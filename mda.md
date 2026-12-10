@@ -7,7 +7,7 @@ For a full explanation of an MDA, see Biber's work referenced below.
 
 ### What is a dimension? 
 
-Dimensions are descriptions of text that are "continuums of variation" (p. 9)
+Dimensions are descriptions of text that are "continuums of variation" (p. 9).
 For example, the present project is looking at the continuum of undramatic to dramatic. 
 Any text could be placed on this continuum. 
 A dimension can also be a linguistic feature, such as "verbal to nominal" (p. 12).
@@ -62,7 +62,7 @@ Rotation simplifies the features present in a factor making each factor easier t
 Once the features that co-occur have been determined, that is simply the beginning. 
 In order to justify arguing these features as evidence of dramaticity differences, we need to take a closer look.
 As Biber says, "any interpretations need to be verified and refined by analysis of the co-occurring features in particular texts" (p. 19).
-To that end, looking at both graphical displays *and* the samples of the features in question can be used to get a better grasp of the dimensions. 
+To that end, looking at both graphical displays *and* examples of the features in question can be used to get a better grasp of the dimensions. 
 The point of the dimension is that there is some underlying difference between the texts (p. 91). 
 The trick is justifying these differences. 
 For the present study, this is completed in the [Dramaticity pipeline](dramaticity_pipeline.md).
